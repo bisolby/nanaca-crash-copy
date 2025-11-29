@@ -1,0 +1,75 @@
+[gd_scene load_steps=6 format=3 uid="uid://dcrqxb7igomx6"]
+
+[ext_resource type="Script" uid="uid://82w6qsaponqy" path="res://scripts/game_ui.gd" id="1_ui"]
+[ext_resource type="Script" uid="uid://bxmu7yhm1k6g3" path="res://scripts/game_world.gd" id="1_world"]
+[ext_resource type="Texture2D" uid="uid://dv8xwvrj7kn16" path="res://assets/sprites/bg.jpg" id="2_bg"]
+[ext_resource type="PackedScene" uid="uid://dd5dxxgq8l1wl" path="res://scenes/player.tscn" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(10000, 100)
+
+[node name="GameWorld" type="Node2D"]
+script = ExtResource("1_world")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.5, 0.5)
+motion_mirroring = Vector2(1024, 0)
+
+[node name="Background" type="Sprite2D" parent="ParallaxBackground/ParallaxLayer"]
+position = Vector2(512, 324)
+scale = Vector2(1.33, 1.5)
+texture = ExtResource("2_bg")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(400, 300)
+
+[node name="Ground" type="StaticBody2D" parent="."]
+position = Vector2(0, 400)
+
+[node name="GroundSprite" type="ColorRect" parent="Ground"]
+offset_left = -100.0
+offset_top = -10.0
+offset_right = 10000.0
+offset_bottom = 50.0
+color = Color(0.4, 0.3, 0.2, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Ground"]
+position = Vector2(5000, 0)
+shape = SubResource("RectangleShape2D_1")
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(100, 360)
+
+[node name="Characters" type="Node2D" parent="."]
+
+[node name="UI" type="CanvasLayer" parent="."]
+script = ExtResource("1_ui")
+
+[node name="MarginContainer" type="MarginContainer" parent="UI"]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 150.0
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/MarginContainer"]
+layout_mode = 2
+
+[node name="DistanceLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Distance: 0.0m"
+
+[node name="HeightLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Height: 0.0m"
+
+[node name="SpeedLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Speed: 0.0m/s"
+
+[node name="AerialLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Aerial Crashes: 3"

@@ -1,0 +1,18 @@
+[gd_scene load_steps=4 format=3 uid="uid://dx7r1gsp77dfk"]
+
+[ext_resource type="Script" uid="uid://d0xllaaa54hm3" path="res://scripts/character.gd" id="1_character"]
+[ext_resource type="Texture2D" uid="uid://csdpy4rvffuyj" path="res://icon.svg" id="2_icon"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
+size = Vector2(50, 130)
+
+[node name="Character" type="Area2D"]
+script = ExtResource("1_character")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1, 0.4, 0.4, 1)
+scale = Vector2(50, 130)
+texture = ExtResource("2_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_1")
