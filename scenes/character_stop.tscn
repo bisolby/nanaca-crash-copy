@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://bstop001"]
+[gd_scene load_steps=4 format=3 uid="uid://bstop001"]
 
-[ext_resource type="Script" path="res://scripts/character.gd" id="1_character"]
-[ext_resource type="Texture2D" path="res://assets/sprites/kicker-stop.png" id="2_sprite"]
+[ext_resource type="Script" uid="uid://d0xllaaa54hm3" path="res://scripts/character.gd" id="1_character"]
+[ext_resource type="Texture2D" uid="uid://dqw8c1dt7g1nt" path="res://assets/sprites/kicker-stop.png" id="2_sprite"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(50, 130)

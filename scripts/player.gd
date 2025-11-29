@@ -6,8 +6,8 @@ class_name Player
 const GRAVITY = 980.0
 const INITIAL_VELOCITY = Vector2(600, -400)
 const AERIAL_BOOST_FORCE = 500.0
-const GROUND_DAMPING = 0.98
-const AIR_DAMPING = 0.999
+const GROUND_DAMPING = 0.97
+const AIR_DAMPING = 0.998
 
 # Player state
 var is_grounded = false
@@ -26,15 +26,14 @@ func _ready():
 
 func _physics_process(delta):
 	# Apply gravity
-	if not is_grounded:
-		velocity.y += GRAVITY * delta
+	velocity.y += GRAVITY * delta
 
 	# Apply damping
 	if is_grounded:
 		velocity.x *= GROUND_DAMPING
-		velocity.y = 0
 	else:
-		velocity *= AIR_DAMPING
+		velocity.x *= AIR_DAMPING
+		velocity.y *= AIR_DAMPING
 
 	# Update position
 	move_and_slide()
@@ -42,9 +41,15 @@ func _physics_process(delta):
 	# Check if grounded
 	is_grounded = is_on_floor()
 
+	# Reset y velocity if on ground
+	if is_grounded and velocity.y > 0:
+		velocity.y = 0
+
 	# Update stats
 	total_distance = max(total_distance, global_position.x)
-	max_height = max(max_height, -global_position.y)
+	# Height is measured from ground (400)
+	var current_height = 400 - global_position.y
+	max_height = max(max_height, current_height)
 
 	# Game over if too slow and on ground (but only after moving a bit)
 	if is_grounded and abs(velocity.x) < 10 and total_distance > 50:

@@ -13,6 +13,11 @@ const VIEWPORT_OFFSET = 200.0
 @onready var ground = $Ground
 @onready var characters_container = $Characters
 @onready var ui = $UI
+@onready var launch_system = $LaunchSystem
+@onready var launch_ui = $LaunchUI
+
+# Game state
+var game_started = false
 
 # Spawn tracking
 var last_spawn_x = 0.0
@@ -38,14 +43,32 @@ func _ready():
 	# Position player
 	player.global_position = Vector2(100, GROUND_Y - 40)
 
-	# Initial kick
-	player.velocity = player.INITIAL_VELOCITY
+	# Position launch system at player
+	if launch_system:
+		launch_system.global_position = player.global_position
+		launch_system.launch_complete.connect(_on_launch_complete)
+
+	# Don't start yet - wait for launch
+	player.set_physics_process(false)
 
 	# Spawn initial characters
 	for i in range(10):
 		spawn_character()
 
+func _on_launch_complete(velocity: Vector2):
+	"""Called when launch is complete"""
+	game_started = true
+	player.velocity = velocity
+	player.set_physics_process(true)
+
+	# Hide game UI during launch selection
+	if ui:
+		ui.visible = true
+
 func _process(_delta):
+	if not game_started:
+		return
+
 	# Update camera to follow player
 	camera.global_position.x = player.global_position.x + VIEWPORT_OFFSET
 	camera.global_position.y = lerp(camera.global_position.y, player.global_position.y, 0.1)
@@ -58,6 +81,9 @@ func _process(_delta):
 	cleanup_characters()
 
 func _input(event):
+	if not game_started:
+		return
+
 	if event is InputEventMouseButton and event.pressed:
 		player.aerial_crash()
 

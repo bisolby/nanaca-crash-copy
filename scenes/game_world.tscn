@@ -1,5 +1,7 @@
-[gd_scene load_steps=6 format=3 uid="uid://dcrqxb7igomx6"]
+[gd_scene load_steps=8 format=3 uid="uid://dcrqxb7igomx6"]
 
+[ext_resource type="Script" uid="uid://bc2anbui3k5xw" path="res://scripts/launch_system.gd" id="1_launch"]
+[ext_resource type="Script" uid="uid://cmjyvy6iusfn3" path="res://scripts/launch_ui.gd" id="1_launch_ui"]
 [ext_resource type="Script" uid="uid://82w6qsaponqy" path="res://scripts/game_ui.gd" id="1_ui"]
 [ext_resource type="Script" uid="uid://bxmu7yhm1k6g3" path="res://scripts/game_world.gd" id="1_world"]
 [ext_resource type="Texture2D" uid="uid://dv8xwvrj7kn16" path="res://assets/sprites/bg.jpg" id="2_bg"]
@@ -44,7 +46,53 @@ position = Vector2(100, 360)
 
 [node name="Characters" type="Node2D" parent="."]
 
+[node name="LaunchSystem" type="Node2D" parent="."]
+position = Vector2(100, 360)
+script = ExtResource("1_launch")
+
+[node name="AngleIndicator" type="Line2D" parent="LaunchSystem"]
+points = PackedVector2Array(0, 0, 200, 0)
+width = 5.0
+default_color = Color(1, 1, 0, 1)
+
+[node name="PowerBar" type="ColorRect" parent="LaunchSystem"]
+offset_left = -100.0
+offset_top = 50.0
+offset_right = 100.0
+offset_bottom = 70.0
+color = Color(1, 0.5, 0, 1)
+
+[node name="LaunchUI" type="CanvasLayer" parent="."]
+script = ExtResource("1_launch_ui")
+
+[node name="MarginContainer" type="MarginContainer" parent="LaunchUI"]
+offset_left = 10.0
+offset_top = 500.0
+offset_right = 400.0
+offset_bottom = 630.0
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="LaunchUI/MarginContainer"]
+layout_mode = 2
+
+[node name="InstructionLabel" type="Label" parent="LaunchUI/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "클릭하여 각도 선택"
+
+[node name="AngleLabel" type="Label" parent="LaunchUI/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "각도: 45°"
+
+[node name="PowerLabel" type="Label" parent="LaunchUI/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "파워: ---"
+
 [node name="UI" type="CanvasLayer" parent="."]
+visible = false
 script = ExtResource("1_ui")
 
 [node name="MarginContainer" type="MarginContainer" parent="UI"]
