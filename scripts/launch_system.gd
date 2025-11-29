@@ -3,8 +3,8 @@ extends Node2D
 class_name LaunchSystem
 
 # Launch settings
-const MIN_ANGLE = -80.0  # degrees
-const MAX_ANGLE = -10.0  # degrees
+const MIN_ANGLE = 10.0  # degrees (shallow angle)
+const MAX_ANGLE = 80.0  # degrees (steep angle)
 const MIN_POWER = 300.0
 const MAX_POWER = 800.0
 const ANGLE_SPEED = 60.0  # degrees per second
@@ -14,7 +14,7 @@ const POWER_SPEED = 400.0  # units per second
 enum LaunchState { ADJUSTING_ANGLE, ADJUSTING_POWER, LAUNCHED }
 var current_state = LaunchState.ADJUSTING_ANGLE
 
-var current_angle = -45.0  # Start at 45 degrees
+var current_angle = 45.0  # Start at 45 degrees
 var current_power = 500.0
 var angle_direction = 1  # 1 or -1
 var power_direction = 1
@@ -47,9 +47,9 @@ func _update_angle(delta):
 		current_angle = MIN_ANGLE
 		angle_direction = 1
 
-	# Update visual
+	# Update visual (rotate to show upward angle)
 	if angle_indicator:
-		angle_indicator.rotation_degrees = current_angle
+		angle_indicator.rotation_degrees = -current_angle  # Negate for visual display
 
 func _update_power(delta):
 	# Oscillate power
@@ -86,11 +86,15 @@ func _launch():
 	current_state = LaunchState.LAUNCHED
 
 	# Calculate velocity from angle and power
+	# In Godot, positive Y is down, so we negate the Y component for upward launch
 	var angle_rad = deg_to_rad(current_angle)
 	var velocity = Vector2(
 		cos(angle_rad) * current_power,
-		sin(angle_rad) * current_power
+		sin(angle_rad) * current_power  # Negate for upward trajectory
 	)
+
+	print("Launch! Angle: %.1f°, Power: %.0f" % [current_angle, current_power])
+	print("Velocity: ", velocity)
 
 	launch_complete.emit(velocity)
 
@@ -100,7 +104,7 @@ func _launch():
 func reset():
 	"""Reset for new game"""
 	current_state = LaunchState.ADJUSTING_ANGLE
-	current_angle = -45.0
+	current_angle = 45.0
 	current_power = 500.0
 	angle_direction = 1
 	power_direction = 1

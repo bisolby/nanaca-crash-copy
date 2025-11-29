@@ -40,7 +40,7 @@ var character_scenes = [
 ]
 
 func _ready():
-	# Position player
+	# Position player slightly above ground
 	player.global_position = Vector2(100, GROUND_Y - 40)
 
 	# Position launch system at player
