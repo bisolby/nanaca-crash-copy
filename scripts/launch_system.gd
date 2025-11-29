@@ -5,17 +5,17 @@ class_name LaunchSystem
 # Launch settings
 const MIN_ANGLE = 10.0  # degrees (shallow angle)
 const MAX_ANGLE = 80.0  # degrees (steep angle)
-const MIN_POWER = 300.0
-const MAX_POWER = 800.0
+const MIN_POWER = 100.0
+const MAX_POWER = 3000.0
 const ANGLE_SPEED = 60.0  # degrees per second
-const POWER_SPEED = 400.0  # units per second
+const POWER_SPEED = 2000.0  # units per second (similar oscillation speed)
 
 # State
 enum LaunchState { ADJUSTING_ANGLE, ADJUSTING_POWER, LAUNCHED }
 var current_state = LaunchState.ADJUSTING_ANGLE
 
 var current_angle = 45.0  # Start at 45 degrees
-var current_power = 500.0
+var current_power = 100.0  # Start at minimum
 var angle_direction = 1  # 1 or -1
 var power_direction = 1
 
@@ -105,7 +105,7 @@ func reset():
 	"""Reset for new game"""
 	current_state = LaunchState.ADJUSTING_ANGLE
 	current_angle = 45.0
-	current_power = 500.0
+	current_power = 100.0
 	angle_direction = 1
 	power_direction = 1
 	visible = true
