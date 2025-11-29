@@ -28,7 +28,7 @@ texture = ExtResource("2_bg")
 position = Vector2(400, 300)
 
 [node name="Ground" type="StaticBody2D" parent="."]
-position = Vector2(0, 400)
+position = Vector2(0, 580)
 
 [node name="GroundSprite" type="ColorRect" parent="Ground"]
 offset_left = -100.0

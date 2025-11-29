@@ -3,7 +3,7 @@ extends Node2D
 class_name GameWorld
 
 # World settings
-const GROUND_Y = 400
+const GROUND_Y = 580  # Near bottom of 600px screen
 const CHARACTER_SPAWN_INTERVAL = 300.0  # pixels between characters
 const VIEWPORT_OFFSET = 200.0
 

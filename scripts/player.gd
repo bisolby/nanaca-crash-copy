@@ -47,8 +47,8 @@ func _physics_process(delta):
 
 	# Update stats
 	total_distance = max(total_distance, global_position.x)
-	# Height is measured from ground (400)
-	var current_height = 400 - global_position.y
+	# Height is measured from ground (580)
+	var current_height = 580 - global_position.y
 	max_height = max(max_height, current_height)
 
 	# Game over if too slow and on ground (but only after moving a bit)
