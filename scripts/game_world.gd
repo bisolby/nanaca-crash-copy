@@ -69,9 +69,9 @@ func _process(_delta):
 	if not game_started:
 		return
 
-	# Update camera to follow player
+	# Update camera to follow player horizontally, keep ground at bottom
 	camera.global_position.x = player.global_position.x + VIEWPORT_OFFSET
-	camera.global_position.y = lerp(camera.global_position.y, player.global_position.y, 0.1)
+	# Fix Y at 300 so ground (580) stays at screen bottom (600px screen height)
 
 	# Spawn new characters as player progresses
 	if player.global_position.x > last_spawn_x - 1000:
