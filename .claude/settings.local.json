@@ -8,7 +8,10 @@
       "mcp__godot__get_debug_output",
       "mcp__godot__stop_project",
       "mcp__godot__run_project",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(git commit -m \"$(cat <<''EOF''\n발사 시스템 추가\n\n게임 시작 시 각도와 파워를 선택하여 캐릭터를 발사하는 시스템 구현\n\n추가된 기능:\n- 각도 선택: -10° ~ -80° 자동 진동, 클릭하여 선택\n- 파워 선택: 300 ~ 800 자동 진동, 클릭하여 선택\n- 발사 시각화: 노란색 화살표(각도), 주황색 바(파워)\n- 물리 개선: 각도와 파워에 따른 포물선 궤적 구현\n\n수정 사항:\n- 플레이어 물리: damping 값 조정으로 자연스러운 날아가기\n- 높이 측정: 지면 기준으로 정확한 높이 계산\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)\n\nCo-Authored-By: Claude <noreply@anthropic.com>\nEOF\n)\")",
+      "Bash(git commit:*)",
+      "Bash(identify:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

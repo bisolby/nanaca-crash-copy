@@ -105,6 +105,7 @@ func _process(_delta):
 	const MIN_ZOOM = 0.5
 	const MAX_ZOOM = 1.0
 	const VIEWPORT_HEIGHT = 600.0
+	const GROUND_MARGIN = 100.0
 
 	if player_height < LOW_HEIGHT:
 		target_zoom = MAX_ZOOM
@@ -114,7 +115,7 @@ func _process(_delta):
 		var t = (player_height - LOW_HEIGHT) / (HIGH_HEIGHT - LOW_HEIGHT)
 		target_zoom = lerp(MAX_ZOOM, MIN_ZOOM, t)
 
-	target_camera_y = GROUND_Y - (VIEWPORT_HEIGHT / target_zoom) / 2 + 20
+	target_camera_y = GROUND_Y - (VIEWPORT_HEIGHT / target_zoom) / 2 + GROUND_MARGIN
 
 	camera.zoom = camera.zoom.lerp(Vector2(target_zoom, target_zoom), 0.05)
 	camera.global_position.y = lerp(camera.global_position.y, target_camera_y, 0.05)
@@ -238,8 +239,8 @@ func spawn_background_sprite():
 	sprite.texture = background_texture
 
 	var bg_scale_x = 1.34
-	var bg_scale_y = 4.0
-	var bg_y = 0
+	var bg_scale_y = 4.5
+	var bg_y = -170
 
 	sprite.position = Vector2(last_background_x, bg_y)
 	sprite.scale = Vector2(bg_scale_x, bg_scale_y)
