@@ -5,7 +5,7 @@ class_name Player
 # Player physics constants
 const GRAVITY = 980.0
 const INITIAL_VELOCITY = Vector2(600, -400)
-const AERIAL_BOOST_FORCE = 500.0
+const AERIAL_BOOST_FORCE = 3000.0
 const GROUND_DAMPING = 0.97
 const AIR_DAMPING = 0.998
 const BOUNCE_DAMPING = 0.5  # 반발 계수 (0=안튕김, 1=완전탄성)
@@ -101,12 +101,40 @@ func aerial_crash():
 		if aerial_crashes_remaining <= 0:
 			return
 
+		# 추가 조건: 화면에 보일 때만 & 캐릭터들보다 50 위에 있을 때만
+		const GROUND_Y = 580.0
+		const MIN_HEIGHT_ABOVE_GROUND = 50.0
+
+		# 1. 캐릭터들보다 50 위에 있는지 체크
+		if global_position.y > GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
+			print("Aerial 불가: 너무 낮음 (y: %.1f, 필요: < %.1f)" % [global_position.y, GROUND_Y - MIN_HEIGHT_ABOVE_GROUND])
+			return
+
+		# 2. 화면에 보이는지 체크 (카메라 영역 확인)
+		var camera = get_viewport().get_camera_2d()
+		if camera:
+			var viewport_rect = get_viewport_rect()
+			var camera_center = camera.get_screen_center_position()
+			var half_width = viewport_rect.size.x / 2
+			var half_height = viewport_rect.size.y / 2
+
+			var visible_left = camera_center.x - half_width
+			var visible_right = camera_center.x + half_width
+			var visible_top = camera_center.y - half_height
+			var visible_bottom = camera_center.y + half_height
+
+			if global_position.x < visible_left or global_position.x > visible_right or \
+			   global_position.y < visible_top or global_position.y > visible_bottom:
+				print("Aerial 불가: 화면 밖")
+				return
+
 		aerial_crashes_remaining -= 1
 
-		# 상승으로 전환 + 부스트
-		var current_speed = velocity.length()
-		velocity.y = -AERIAL_BOOST_FORCE
-		velocity.x += 150
+		# 상승으로 전환 + 부스트 (45도 각도, 3000 강도)
+		var angle = deg_to_rad(-45)  # -45도 (위쪽)
+		var force = AERIAL_BOOST_FORCE
+		velocity.x = cos(angle) * force
+		velocity.y = sin(angle) * force
 
 		print("Aerial (하강→상승): 남은 횟수 %d" % aerial_crashes_remaining)
 
