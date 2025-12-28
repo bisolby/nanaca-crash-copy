@@ -16,6 +16,8 @@ const GROUND_SEGMENT_WIDTH = 2000.0  # Width of each ground segment
 @onready var ui = $UI
 @onready var launch_system = $LaunchSystem
 @onready var launch_ui = $LaunchUI
+@onready var parallax_layer = $ParallaxBackground/ParallaxLayer
+@onready var background_container = $ParallaxBackground/ParallaxLayer/Background
 
 # Game state
 var game_started = false
@@ -24,6 +26,9 @@ var game_started = false
 var last_spawn_x = 0.0
 var last_ground_x = -2000.0  # Track rightmost ground segment (start from left)
 var ground_segments = []  # Track all ground segments
+var background_sprites = []  # Track background sprites
+var last_background_x = 3584.0  # Track rightmost background position (Sprite5)
+var background_texture = null
 var character_types = [
 	Character.CharacterType.KICK,
 	Character.CharacterType.PUNCH,
@@ -53,6 +58,15 @@ func _ready():
 
 	# Don't start yet - wait for launch
 	player.set_physics_process(false)
+
+	# Collect existing background sprites and store texture
+	if background_container:
+		for i in range(1, 6):
+			var sprite = background_container.get_node_or_null("Sprite" + str(i))
+			if sprite:
+				background_sprites.append(sprite)
+				if not background_texture:
+					background_texture = sprite.texture
 
 	# Spawn initial ground segments (cover from -2000 to 10000)
 	for i in range(7):
@@ -97,11 +111,19 @@ func _process(_delta):
 	if player.global_position.x > last_ground_x - 3000:
 		spawn_ground_segment()
 
+	# Spawn new background sprites as player progresses (considering parallax 0.5x)
+	# Spawn when player reaches 3 screens before the last background
+	if player.global_position.x * 0.5 > last_background_x - 3072:
+		spawn_background_sprite()
+
 	# Remove characters that are too far behind
 	cleanup_characters()
 
 	# Remove ground segments that are too far behind
 	cleanup_ground()
+
+	# Remove background sprites that are too far behind
+	cleanup_background()
 
 func _input(event):
 	if not game_started:
@@ -183,3 +205,27 @@ func cleanup_ground():
 		if segment.position.x < player.global_position.x - 2000:
 			ground_segments.erase(segment)
 			segment.queue_free()
+
+func spawn_background_sprite():
+	"""Spawn a new background sprite ahead"""
+	if not background_container or not background_texture:
+		return
+
+	# Calculate next background position
+	last_background_x += 1024
+
+	var sprite = Sprite2D.new()
+	sprite.texture = background_texture
+	sprite.position = Vector2(last_background_x, 324)
+	sprite.scale = Vector2(1.34, 1.508)  # Match scene file scale
+
+	background_container.add_child(sprite)
+	background_sprites.append(sprite)
+
+func cleanup_background():
+	"""Remove background sprites that are far behind the player"""
+	for sprite in background_sprites:
+		# Account for parallax effect (motion_scale = 0.5)
+		if sprite.position.x < player.global_position.x * 0.5 - 1024:
+			background_sprites.erase(sprite)
+			sprite.queue_free()
