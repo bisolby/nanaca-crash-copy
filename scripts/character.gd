@@ -34,17 +34,39 @@ func _on_body_entered(body):
 
 func activate_effect(player):
 	"""Apply character effect to player"""
-	var force = FORCES[character_type]
-
 	match character_type:
 		CharacterType.KICK:
-			player.hit_by_character("kick", force)
+			var current_velocity = player.velocity
+			var current_speed = current_velocity.length()
+
+			# 새 속도: 기존의 2배, 최소 3000 보장
+			var new_speed = max(current_speed * 2, 3000.0)
+			# 고정 각도: -45도 (위쪽으로 45도)
+			var new_angle = deg_to_rad(-45)
+
+			player.velocity = Vector2(
+				cos(new_angle) * new_speed,
+				sin(new_angle) * new_speed
+			)
 			_show_effect("kick")
+
 		CharacterType.PUNCH:
-			player.hit_by_character("punch", force)
+			var current_velocity = player.velocity
+			var current_speed = current_velocity.length()
+
+			# 새 속도: 기존의 2.5배, 최소 3000 보장
+			var new_speed = max(current_speed * 2.5, 3000.0)
+			# 고정 각도: -60도 (위쪽으로 60도)
+			var new_angle = deg_to_rad(-60)
+
+			player.velocity = Vector2(
+				cos(new_angle) * new_speed,
+				sin(new_angle) * new_speed
+			)
 			_show_effect("punch")
+
 		CharacterType.BLOCK:
-			player.hit_by_character("block", force)
+			player.hit_by_character("block", Vector2.ZERO)
 			_show_effect("block")
 		CharacterType.STOP:
 			player.velocity = Vector2.ZERO
