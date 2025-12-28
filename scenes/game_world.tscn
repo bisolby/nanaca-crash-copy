@@ -78,9 +78,9 @@ default_color = Color(1, 1, 0, 1)
 
 [node name="PowerBar" type="ColorRect" parent="LaunchSystem"]
 offset_left = -100.0
-offset_top = 50.0
+offset_top = -80.0
 offset_right = 100.0
-offset_bottom = 70.0
+offset_bottom = -60.0
 color = Color(1, 0.5, 0, 1)
 
 [node name="LaunchUI" type="CanvasLayer" parent="."]

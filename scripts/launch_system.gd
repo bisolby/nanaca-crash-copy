@@ -28,6 +28,10 @@ signal launch_complete(velocity: Vector2)
 func _ready():
 	current_state = LaunchState.ADJUSTING_ANGLE
 
+	# Hide power bar during angle adjustment
+	if power_bar:
+		power_bar.visible = false
+
 func _process(delta):
 	match current_state:
 		LaunchState.ADJUSTING_ANGLE:
@@ -77,6 +81,9 @@ func _handle_click():
 		LaunchState.ADJUSTING_ANGLE:
 			# Lock angle, move to power selection
 			current_state = LaunchState.ADJUSTING_POWER
+			# Show power bar
+			if power_bar:
+				power_bar.visible = true
 
 		LaunchState.ADJUSTING_POWER:
 			# Lock power and launch
