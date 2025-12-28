@@ -6,6 +6,7 @@ class_name GameWorld
 const GROUND_Y = 580  # Near bottom of 600px screen
 const CHARACTER_SPAWN_INTERVAL = 800.0  # pixels between characters
 const VIEWPORT_OFFSET = 200.0
+const GROUND_SEGMENT_WIDTH = 2000.0  # Width of each ground segment
 
 # References
 @onready var player = $Player
@@ -21,6 +22,8 @@ var game_started = false
 
 # Spawn tracking
 var last_spawn_x = 0.0
+var last_ground_x = -2000.0  # Track rightmost ground segment (start from left)
+var ground_segments = []  # Track all ground segments
 var character_types = [
 	Character.CharacterType.KICK,
 	Character.CharacterType.PUNCH,
@@ -50,6 +53,10 @@ func _ready():
 
 	# Don't start yet - wait for launch
 	player.set_physics_process(false)
+
+	# Spawn initial ground segments (cover from -2000 to 10000)
+	for i in range(7):
+		spawn_ground_segment()
 
 	# Spawn initial characters
 	for i in range(10):
@@ -86,8 +93,15 @@ func _process(_delta):
 	if player.global_position.x > last_spawn_x - 1000:
 		spawn_character()
 
+	# Spawn new ground segments as player progresses
+	if player.global_position.x > last_ground_x - 3000:
+		spawn_ground_segment()
+
 	# Remove characters that are too far behind
 	cleanup_characters()
+
+	# Remove ground segments that are too far behind
+	cleanup_ground()
 
 func _input(event):
 	if not game_started:
@@ -133,3 +147,39 @@ func cleanup_characters():
 	for character in characters_container.get_children():
 		if character.global_position.x < player.global_position.x - 500:
 			character.queue_free()
+
+func spawn_ground_segment():
+	"""Spawn a new ground segment ahead"""
+	# Create static body for ground
+	var ground_segment = StaticBody2D.new()
+	ground_segment.position = Vector2(last_ground_x + GROUND_SEGMENT_WIDTH / 2, GROUND_Y)
+
+	# Create collision shape
+	var collision = CollisionShape2D.new()
+	var shape = RectangleShape2D.new()
+	shape.size = Vector2(GROUND_SEGMENT_WIDTH, 100)
+	collision.shape = shape
+	ground_segment.add_child(collision)
+
+	# Create visual (optional, for debugging)
+	var visual = ColorRect.new()
+	visual.offset_left = -GROUND_SEGMENT_WIDTH / 2
+	visual.offset_top = -10
+	visual.offset_right = GROUND_SEGMENT_WIDTH / 2
+	visual.offset_bottom = 50
+	visual.color = Color(0.4, 0.3, 0.2, 1)
+	ground_segment.add_child(visual)
+
+	# Add to scene
+	add_child(ground_segment)
+	ground_segments.append(ground_segment)
+
+	# Update tracking
+	last_ground_x += GROUND_SEGMENT_WIDTH
+
+func cleanup_ground():
+	"""Remove ground segments that are far behind the player"""
+	for segment in ground_segments:
+		if segment.position.x < player.global_position.x - 2000:
+			ground_segments.erase(segment)
+			segment.queue_free()
