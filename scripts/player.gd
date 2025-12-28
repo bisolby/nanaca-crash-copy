@@ -8,6 +8,8 @@ const INITIAL_VELOCITY = Vector2(600, -400)
 const AERIAL_BOOST_FORCE = 500.0
 const GROUND_DAMPING = 0.97
 const AIR_DAMPING = 0.998
+const BOUNCE_DAMPING = 0.5  # 반발 계수 (0=안튕김, 1=완전탄성)
+const MIN_BOUNCE_VELOCITY = 50.0  # 최소 튕김 속도
 
 # Player state
 var is_grounded = false
@@ -42,14 +44,21 @@ func _physics_process(delta):
 		velocity.x *= AIR_DAMPING
 		# No Y damping - let gravity handle vertical motion
 
+	# Save velocity before move_and_slide (for bounce detection)
+	var velocity_before_collision = velocity.y
+
 	# Update position
 	move_and_slide()
 
 	# Check if grounded
+	var was_grounded = is_grounded
 	is_grounded = is_on_floor()
 
-	# Reset y velocity if on ground
-	if is_grounded and velocity.y > 0:
+	# Bounce on ground (check velocity BEFORE collision)
+	if is_grounded and not was_grounded and velocity_before_collision > MIN_BOUNCE_VELOCITY:
+		velocity.y = -velocity_before_collision * BOUNCE_DAMPING  # 튕김
+		print("Bounce! velocity_before: %.1f, velocity_after: %.1f" % [velocity_before_collision, velocity.y])
+	elif is_grounded and velocity.y > 0:
 		velocity.y = 0
 
 	# Update stats
