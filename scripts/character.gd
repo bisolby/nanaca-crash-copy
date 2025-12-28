@@ -2,18 +2,16 @@ extends Area2D
 
 class_name Character
 
-# Character types
 enum CharacterType {
-	KICK,    # High vertical, good horizontal
-	PUNCH,   # Balanced boost
-	BLOCK,   # Blocks player
-	STOP     # Stops player completely
+	KICK,
+	PUNCH,
+	BLOCK,
+	STOP
 }
 
 @export var character_type: CharacterType = CharacterType.KICK
 @export var spawn_distance: float = 0.0
 
-# Force values for each character type
 const FORCES = {
 	CharacterType.KICK: Vector2(600, -500),
 	CharacterType.PUNCH: Vector2(550, -450),
@@ -33,10 +31,9 @@ func _on_body_entered(body):
 		_activate_effect_async(body)
 
 func _activate_effect_async(player):
-	"""Apply character effect to player (async for action events)"""
+	"""캐릭터 효과 적용 (액션 이벤트 포함)"""
 	match character_type:
 		CharacterType.KICK:
-			# Trigger action event at character position
 			var game_world = get_tree().get_first_node_in_group("game_world")
 			if game_world and game_world.has_method("play_action_event"):
 				await game_world.play_action_event(CharacterType.KICK, global_position)
@@ -44,9 +41,7 @@ func _activate_effect_async(player):
 			var current_velocity = player.velocity
 			var current_speed = current_velocity.length()
 
-			# 새 속도: 기존의 2배, 최소 3000 보장
 			var new_speed = max(current_speed * 2, 3000.0)
-			# 고정 각도: -45도 (위쪽으로 45도)
 			var new_angle = deg_to_rad(-45)
 
 			player.velocity = Vector2(
@@ -56,7 +51,6 @@ func _activate_effect_async(player):
 			_show_effect("kick")
 
 		CharacterType.PUNCH:
-			# Trigger action event at character position
 			var game_world = get_tree().get_first_node_in_group("game_world")
 			if game_world and game_world.has_method("play_action_event"):
 				await game_world.play_action_event(CharacterType.PUNCH, global_position)
@@ -64,9 +58,7 @@ func _activate_effect_async(player):
 			var current_velocity = player.velocity
 			var current_speed = current_velocity.length()
 
-			# 새 속도: 기존의 2.5배, 최소 3000 보장
 			var new_speed = max(current_speed * 2.5, 3000.0)
-			# 고정 각도: -60도 (위쪽으로 60도)
 			var new_angle = deg_to_rad(-60)
 
 			player.velocity = Vector2(
@@ -83,22 +75,20 @@ func _activate_effect_async(player):
 			_show_effect("stop")
 
 func _show_effect(effect_type: String):
-	"""Visual feedback when character is hit"""
-	# Flash effect
+	"""캐릭터 충돌 시각 효과"""
 	var tween = create_tween()
 	tween.set_parallel(true)
 
-	# Color flash based on type
 	var flash_color = Color.WHITE
 	match effect_type:
 		"kick":
-			flash_color = Color(1, 1, 0.5)  # Yellow
+			flash_color = Color(1, 1, 0.5)
 		"punch":
-			flash_color = Color(1, 0.5, 0.5)  # Red
+			flash_color = Color(1, 0.5, 0.5)
 		"block":
-			flash_color = Color(0.5, 0.5, 1)  # Blue
+			flash_color = Color(0.5, 0.5, 1)
 		"stop":
-			flash_color = Color(1, 0, 0)  # Bright Red
+			flash_color = Color(1, 0, 0)
 
 	sprite.modulate = flash_color
 	tween.tween_property(sprite, "modulate", Color.WHITE, 0.2)
