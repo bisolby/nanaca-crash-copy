@@ -16,7 +16,7 @@ script = ExtResource("1_world")
 [node name="ParallaxBackground" type="ParallaxBackground" parent="."]
 
 [node name="ParallaxLayer" type="ParallaxLayer" parent="ParallaxBackground"]
-motion_scale = Vector2(0.5, 0.5)
+motion_scale = Vector2(0.5, 1)
 
 [node name="Background" type="CanvasGroup" parent="ParallaxBackground/ParallaxLayer"]
 
