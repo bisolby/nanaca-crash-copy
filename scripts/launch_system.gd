@@ -86,11 +86,11 @@ func _launch():
 	current_state = LaunchState.LAUNCHED
 
 	# Calculate velocity from angle and power
-	# In Godot, positive Y is down, so we negate the Y component for upward launch
+	# Use negative sin for upward launch (Godot Y+ is down)
 	var angle_rad = deg_to_rad(current_angle)
 	var velocity = Vector2(
 		cos(angle_rad) * current_power,
-		sin(angle_rad) * current_power  # Negate for upward trajectory
+		-sin(angle_rad) * current_power  # Negative for upward trajectory
 	)
 
 	print("Launch! Angle: %.1f°, Power: %.0f" % [current_angle, current_power])

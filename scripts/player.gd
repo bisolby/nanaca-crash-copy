@@ -16,6 +16,7 @@ var aerial_crashes_remaining = 3
 var total_distance = 0.0
 var max_height = 0.0
 var game_is_over = false
+var frame_count = 0
 
 # Reference to sprite
 @onready var sprite = $Sprite2D
@@ -25,6 +26,12 @@ func _ready():
 	pass
 
 func _physics_process(delta):
+	frame_count += 1
+
+	# Debug: print first 3 frames
+	if frame_count <= 3:
+		print("Frame %d - Velocity: %s, Pos: (%.1f, %.1f)" % [frame_count, velocity, global_position.x, global_position.y])
+
 	# Apply gravity
 	velocity.y += GRAVITY * delta
 
@@ -33,7 +40,7 @@ func _physics_process(delta):
 		velocity.x *= GROUND_DAMPING
 	else:
 		velocity.x *= AIR_DAMPING
-		velocity.y *= AIR_DAMPING
+		# No Y damping - let gravity handle vertical motion
 
 	# Update position
 	move_and_slide()

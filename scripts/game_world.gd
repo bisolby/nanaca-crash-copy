@@ -61,6 +61,15 @@ func _on_launch_complete(velocity: Vector2):
 	player.velocity = velocity
 	player.set_physics_process(true)
 
+	# Enable character collision after a brief delay
+	await get_tree().create_timer(0.1).timeout
+	print("Enabling character collisions...")
+	for character in characters_container.get_children():
+		var collision = character.get_node_or_null("CollisionShape2D")
+		if collision:
+			collision.disabled = false
+			print("Enabled collision for character at X=", character.global_position.x)
+
 	# Hide game UI during launch selection
 	if ui:
 		ui.visible = true
@@ -84,8 +93,10 @@ func _input(event):
 	if not game_started:
 		return
 
+	# Wait a bit before allowing aerial crash (avoid launch click triggering it)
 	if event is InputEventMouseButton and event.pressed:
-		player.aerial_crash()
+		if player.frame_count > 5:  # Only after 5 frames
+			player.aerial_crash()
 
 func spawn_character():
 	"""Spawn a new character ahead of the player"""
@@ -103,12 +114,19 @@ func spawn_character():
 	# Instantiate the appropriate character scene
 	var character = character_scenes[selected_index].instantiate()
 
-	# Position character
-	last_spawn_x += CHARACTER_SPAWN_INTERVAL
+	# Position character ahead of starting position
+	last_spawn_x = max(last_spawn_x, 300) + CHARACTER_SPAWN_INTERVAL
 	character.global_position = Vector2(last_spawn_x, GROUND_Y - 65)
 	character.spawn_distance = last_spawn_x
 
 	characters_container.add_child(character)
+
+	# Disable collision until game starts (will be enabled after launch)
+	if not game_started:
+		var collision = character.get_node_or_null("CollisionShape2D")
+		if collision:
+			collision.disabled = true
+			print("Disabled collision for character at X=", last_spawn_x)
 
 func cleanup_characters():
 	"""Remove characters that are far behind the player"""

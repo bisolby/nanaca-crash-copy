@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3 uid="uid://launch001"]
+[gd_scene load_steps=2 format=3 uid="uid://snyl2on5ic3d"]
 
-[ext_resource type="Script" path="res://scripts/launch_system.gd" id="1_launch"]
+[ext_resource type="Script" uid="uid://bc2anbui3k5xw" path="res://scripts/launch_system.gd" id="1_launch"]
 
 [node name="LaunchSystem" type="Node2D"]
 script = ExtResource("1_launch")
