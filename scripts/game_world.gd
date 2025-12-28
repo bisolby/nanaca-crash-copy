@@ -187,7 +187,7 @@ func spawn_character():
 	var character = character_scenes[selected_index].instantiate()
 
 	last_spawn_x = max(last_spawn_x, 300) + CHARACTER_SPAWN_INTERVAL
-	character.global_position = Vector2(last_spawn_x, GROUND_Y - 65)
+	character.global_position = Vector2(last_spawn_x, GROUND_Y)
 	character.spawn_distance = last_spawn_x
 
 	characters_container.add_child(character)
@@ -214,14 +214,6 @@ func spawn_ground_segment():
 	shape.size = Vector2(GROUND_SEGMENT_WIDTH, 100)
 	collision.shape = shape
 	ground_segment.add_child(collision)
-
-	var visual = ColorRect.new()
-	visual.offset_left = -GROUND_SEGMENT_WIDTH / 2
-	visual.offset_top = -10
-	visual.offset_right = GROUND_SEGMENT_WIDTH / 2
-	visual.offset_bottom = 50
-	visual.color = Color(0.4, 0.3, 0.2, 1)
-	ground_segment.add_child(visual)
 
 	add_child(ground_segment)
 	ground_segments.append(ground_segment)

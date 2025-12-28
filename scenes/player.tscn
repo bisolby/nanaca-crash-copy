@@ -20,4 +20,5 @@ texture = ExtResource("3_shadow")
 texture = ExtResource("2_player")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 30)
 shape = SubResource("CapsuleShape2D_1")
