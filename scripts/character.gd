@@ -30,12 +30,17 @@ func _ready():
 func _on_body_entered(body):
 	if body is CharacterBody2D and body.has_method("hit_by_character") and not activated:
 		activated = true
-		activate_effect(body)
+		_activate_effect_async(body)
 
-func activate_effect(player):
-	"""Apply character effect to player"""
+func _activate_effect_async(player):
+	"""Apply character effect to player (async for action events)"""
 	match character_type:
 		CharacterType.KICK:
+			# Trigger action event at character position
+			var game_world = get_tree().get_first_node_in_group("game_world")
+			if game_world and game_world.has_method("play_action_event"):
+				await game_world.play_action_event(CharacterType.KICK, global_position)
+
 			var current_velocity = player.velocity
 			var current_speed = current_velocity.length()
 
@@ -51,6 +56,11 @@ func activate_effect(player):
 			_show_effect("kick")
 
 		CharacterType.PUNCH:
+			# Trigger action event at character position
+			var game_world = get_tree().get_first_node_in_group("game_world")
+			if game_world and game_world.has_method("play_action_event"):
+				await game_world.play_action_event(CharacterType.PUNCH, global_position)
+
 			var current_velocity = player.velocity
 			var current_speed = current_velocity.length()
 

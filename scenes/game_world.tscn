@@ -10,7 +10,7 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(10000, 100)
 
-[node name="GameWorld" type="Node2D"]
+[node name="GameWorld" type="Node2D" groups=["game_world"]]
 script = ExtResource("1_world")
 
 [node name="ParallaxBackground" type="ParallaxBackground" parent="."]
@@ -210,5 +210,31 @@ stretch_mode = 5
 [node name="Next3" type="TextureRect" parent="UI/NextCharacters/VBoxContainer/HBoxContainer"]
 custom_minimum_size = Vector2(60, 80)
 layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ActionEvent" type="CanvasLayer" parent="."]
+visible = false
+
+[node name="ColorRect" type="ColorRect" parent="ActionEvent"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="ActionImage" type="TextureRect" parent="ActionEvent"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
 expand_mode = 1
 stretch_mode = 5

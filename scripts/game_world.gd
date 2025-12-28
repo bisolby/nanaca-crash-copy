@@ -19,8 +19,13 @@ const GROUND_SEGMENT_WIDTH = 2000.0  # Width of each ground segment
 @onready var parallax_layer = $ParallaxBackground/ParallaxLayer
 @onready var background_container = $ParallaxBackground/ParallaxLayer/Background
 
+# Action event references (with null safety)
+var action_event_layer = null
+var action_image = null
+
 # Game state
 var game_started = false
+var is_action_event_playing = false
 
 # Spawn tracking
 var last_spawn_x = 0.0
@@ -83,6 +88,11 @@ func _ready():
 	for i in range(10):
 		spawn_character()
 
+	# Load action event nodes (with null safety)
+	action_event_layer = get_node_or_null("ActionEvent")
+	if action_event_layer:
+		action_image = action_event_layer.get_node_or_null("ActionImage")
+
 func _on_launch_complete(velocity: Vector2):
 	"""Called when launch is complete"""
 	game_started = true
@@ -104,6 +114,10 @@ func _on_launch_complete(velocity: Vector2):
 
 func _process(_delta):
 	if not game_started:
+		return
+
+	# Skip camera update during action event
+	if is_action_event_playing:
 		return
 
 	# Update camera to follow player horizontally
@@ -308,3 +322,89 @@ func cleanup_background():
 		if sprite.position.x < player.global_position.x * 0.5 - 1024:
 			background_sprites.erase(sprite)
 			sprite.queue_free()
+
+func play_action_event(character_type: int, character_position: Vector2):
+	"""Play action event cutscene for KICK or PUNCH"""
+	# Safety checks
+	if not action_event_layer or not action_image:
+		return
+
+	if is_action_event_playing:
+		return
+
+	# Only for KICK and PUNCH
+	if character_type != Character.CharacterType.KICK and character_type != Character.CharacterType.PUNCH:
+		return
+
+	is_action_event_playing = true
+
+	# Load action textures
+	var action_textures = {
+		Character.CharacterType.KICK: preload("res://assets/sprites/move-kick.png"),
+		Character.CharacterType.PUNCH: preload("res://assets/sprites/move-punch.png")
+	}
+
+	# Set action image
+	action_image.texture = action_textures[character_type]
+
+	# Position action image at character location (world to screen coordinates)
+	var viewport_size = get_viewport().get_visible_rect().size
+
+	# Calculate offset from camera center in world space
+	var camera_center = camera.get_screen_center_position()
+	var world_offset = character_position - camera_center
+
+	# Apply camera zoom to offset
+	var screen_offset = world_offset * camera.zoom
+
+	# Set ActionImage offset (it's anchored to center, so we adjust offset)
+	action_image.offset_left = -200.0 + screen_offset.x
+	action_image.offset_right = 200.0 + screen_offset.x
+	action_image.offset_top = -150.0 + screen_offset.y
+	action_image.offset_bottom = 150.0 + screen_offset.y
+
+	# Show action event layer
+	action_event_layer.visible = true
+
+	# Pause game (but keep processing for this script)
+	get_tree().paused = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+	# Pause player physics
+	if player:
+		player.set_physics_process(false)
+
+	# Store original zoom and camera position
+	var original_zoom = camera.zoom
+	var original_camera_pos = camera.global_position
+
+	# Zoom in animation
+	var zoom_tween = create_tween()
+	zoom_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	zoom_tween.tween_property(camera, "zoom", Vector2(1.5, 1.5), 0.2)
+
+	# Wait 0.8 seconds
+	await get_tree().create_timer(0.8, true, false, true).timeout
+
+	# Zoom out animation
+	var zoom_out_tween = create_tween()
+	zoom_out_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	zoom_out_tween.tween_property(camera, "zoom", original_zoom, 0.2)
+
+	await zoom_out_tween.finished
+
+	# Restore camera position
+	camera.global_position = original_camera_pos
+
+	# Hide action event layer
+	action_event_layer.visible = false
+
+	# Resume player physics
+	if player:
+		player.set_physics_process(true)
+
+	# Resume game
+	get_tree().paused = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+	is_action_event_playing = false
