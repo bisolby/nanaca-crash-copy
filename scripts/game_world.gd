@@ -106,9 +106,41 @@ func _process(_delta):
 	if not game_started:
 		return
 
-	# Update camera to follow player horizontally, keep ground at bottom
+	# Update camera to follow player horizontally
 	camera.global_position.x = player.global_position.x + VIEWPORT_OFFSET
-	# Fix Y at 300 so ground (580) stays at screen bottom (600px screen height)
+
+	# Dynamic camera zoom and Y position based on player height
+	# 하단(지면)은 고정, 상단만 확장
+	var player_height = GROUND_Y - player.global_position.y
+	var target_zoom = 1.0
+	var target_camera_y = 300.0
+
+	# Height thresholds
+	const LOW_HEIGHT = 100.0  # 지면 근처
+	const HIGH_HEIGHT = 400.0  # 높은 고도
+	const MIN_ZOOM = 0.5  # 가장 줌 아웃 (더 넓게)
+	const MAX_ZOOM = 1.0  # 기본 줌
+	const VIEWPORT_HEIGHT = 600.0
+
+	if player_height < LOW_HEIGHT:
+		# 지면 근처: 기본 줌
+		target_zoom = MAX_ZOOM
+	elif player_height > HIGH_HEIGHT:
+		# 높은 고도: 최대 줌 아웃
+		target_zoom = MIN_ZOOM
+	else:
+		# 중간 고도: 선형 보간
+		var t = (player_height - LOW_HEIGHT) / (HIGH_HEIGHT - LOW_HEIGHT)
+		target_zoom = lerp(MAX_ZOOM, MIN_ZOOM, t)
+
+	# 지면을 화면 하단에서 20px 위에 고정
+	# 화면 하단 = camera.y + (VIEWPORT_HEIGHT / zoom) / 2
+	# 580 = camera.y + (600 / zoom) / 2 - 20
+	target_camera_y = GROUND_Y - (VIEWPORT_HEIGHT / target_zoom) / 2 + 20
+
+	# 부드럽게 줌 및 카메라 이동
+	camera.zoom = camera.zoom.lerp(Vector2(target_zoom, target_zoom), 0.05)
+	camera.global_position.y = lerp(camera.global_position.y, target_camera_y, 0.05)
 
 	# Spawn new characters as player progresses
 	if player.global_position.x > last_spawn_x - 1000:
@@ -257,8 +289,15 @@ func spawn_background_sprite():
 
 	var sprite = Sprite2D.new()
 	sprite.texture = background_texture
-	sprite.position = Vector2(last_background_x, 324)
-	sprite.scale = Vector2(1.34, 1.508)  # Match scene file scale
+
+	# 배경을 더 높게 만들어서 줌 아웃 시에도 커버
+	# 하단을 580 근처에 고정하고 위로 충분히 확장
+	var bg_scale_x = 1.34
+	var bg_scale_y = 2.8  # 더 높게 (기존 1.508)
+	var bg_y = 200  # Y 위치를 위로 (기존 324)
+
+	sprite.position = Vector2(last_background_x, bg_y)
+	sprite.scale = Vector2(bg_scale_x, bg_scale_y)
 
 	background_container.add_child(sprite)
 	background_sprites.append(sprite)
