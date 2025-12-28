@@ -7,9 +7,9 @@ class_name GameUI
 @onready var height_label = $MarginContainer/VBoxContainer/HeightLabel
 @onready var speed_label = $MarginContainer/VBoxContainer/SpeedLabel
 @onready var aerial_label = $MarginContainer/VBoxContainer/AerialLabel
-@onready var next1_label = $NextCharacters/Panel/VBoxContainer/HBoxContainer/Next1
-@onready var next2_label = $NextCharacters/Panel/VBoxContainer/HBoxContainer/Next2
-@onready var next3_label = $NextCharacters/Panel/VBoxContainer/HBoxContainer/Next3
+@onready var next1_label = $NextCharacters/VBoxContainer/HBoxContainer/Next1
+@onready var next2_label = $NextCharacters/VBoxContainer/HBoxContainer/Next2
+@onready var next3_label = $NextCharacters/VBoxContainer/HBoxContainer/Next3
 
 # Reference to player and game world
 var player: Player
