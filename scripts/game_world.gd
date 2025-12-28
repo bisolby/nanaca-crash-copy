@@ -17,9 +17,6 @@ const GROUND_SEGMENT_WIDTH = 2000.0
 @onready var parallax_layer = $ParallaxBackground/ParallaxLayer
 @onready var background_container = $ParallaxBackground/ParallaxLayer/Background
 
-var action_event_layer = null
-var action_image = null
-
 var game_started = false
 var is_action_event_playing = false
 
@@ -72,10 +69,6 @@ func _ready():
 
 	for i in range(10):
 		spawn_character()
-
-	action_event_layer = get_node_or_null("ActionEvent")
-	if action_event_layer:
-		action_image = action_event_layer.get_node_or_null("ActionImage")
 
 func _on_launch_complete(velocity: Vector2):
 	"""발사 완료 시 호출"""
@@ -269,11 +262,8 @@ func cleanup_background():
 			background_sprites.erase(sprite)
 			sprite.queue_free()
 
-func play_action_event(character_type: int, character_position: Vector2):
+func play_action_event(character_type: int, character):
 	"""KICK/PUNCH 액션 이벤트 연출"""
-	if not action_event_layer or not action_image:
-		return
-
 	if is_action_event_playing:
 		return
 
@@ -287,21 +277,12 @@ func play_action_event(character_type: int, character_position: Vector2):
 		Character.CharacterType.PUNCH: preload("res://assets/sprites/move-punch.png")
 	}
 
-	action_image.texture = action_textures[character_type]
+	character.sprite.visible = false
 
-	var viewport_size = get_viewport().get_visible_rect().size
-
-	var camera_center = camera.get_screen_center_position()
-	var world_offset = character_position - camera_center
-
-	var screen_offset = world_offset * camera.zoom
-
-	action_image.offset_left = -200.0 + screen_offset.x
-	action_image.offset_right = 200.0 + screen_offset.x
-	action_image.offset_top = -150.0 + screen_offset.y
-	action_image.offset_bottom = 150.0 + screen_offset.y
-
-	action_event_layer.visible = true
+	var action_sprite = Sprite2D.new()
+	action_sprite.texture = action_textures[character_type]
+	action_sprite.scale = Vector2(2.0, 2.0)
+	character.add_child(action_sprite)
 
 	get_tree().paused = true
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -314,19 +295,22 @@ func play_action_event(character_type: int, character_position: Vector2):
 
 	var zoom_tween = create_tween()
 	zoom_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	zoom_tween.set_parallel(true)
 	zoom_tween.tween_property(camera, "zoom", Vector2(1.5, 1.5), 0.2)
+	zoom_tween.tween_property(camera, "global_position", character.global_position, 0.2)
 
 	await get_tree().create_timer(0.8, true, false, true).timeout
 
 	var zoom_out_tween = create_tween()
 	zoom_out_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	zoom_out_tween.set_parallel(true)
 	zoom_out_tween.tween_property(camera, "zoom", original_zoom, 0.2)
+	zoom_out_tween.tween_property(camera, "global_position", original_camera_pos, 0.2)
 
 	await zoom_out_tween.finished
 
-	camera.global_position = original_camera_pos
-
-	action_event_layer.visible = false
+	action_sprite.queue_free()
+	character.sprite.visible = true
 
 	if player:
 		player.set_physics_process(true)

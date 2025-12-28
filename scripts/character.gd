@@ -36,7 +36,7 @@ func _activate_effect_async(player):
 		CharacterType.KICK:
 			var game_world = get_tree().get_first_node_in_group("game_world")
 			if game_world and game_world.has_method("play_action_event"):
-				await game_world.play_action_event(CharacterType.KICK, global_position)
+				await game_world.play_action_event(CharacterType.KICK, self)
 
 			var current_velocity = player.velocity
 			var current_speed = current_velocity.length()
@@ -53,7 +53,7 @@ func _activate_effect_async(player):
 		CharacterType.PUNCH:
 			var game_world = get_tree().get_first_node_in_group("game_world")
 			if game_world and game_world.has_method("play_action_event"):
-				await game_world.play_action_event(CharacterType.PUNCH, global_position)
+				await game_world.play_action_event(CharacterType.PUNCH, self)
 
 			var current_velocity = player.velocity
 			var current_speed = current_velocity.length()
