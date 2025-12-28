@@ -7,6 +7,8 @@ class_name GameUI
 @onready var height_label = $MarginContainer/VBoxContainer/HeightLabel
 @onready var speed_label = $MarginContainer/VBoxContainer/SpeedLabel
 @onready var aerial_label = $MarginContainer/VBoxContainer/AerialLabel
+@onready var action_label = $AerialGauge/VBoxContainer/ActionLabel
+@onready var gauge_bar = $AerialGauge/VBoxContainer/GaugeBackground/GaugeBar
 @onready var next1_label = $NextCharacters/VBoxContainer/HBoxContainer/Next1
 @onready var next2_label = $NextCharacters/VBoxContainer/HBoxContainer/Next2
 @onready var next3_label = $NextCharacters/VBoxContainer/HBoxContainer/Next3
@@ -38,6 +40,25 @@ func _process(_delta):
 	height_label.text = "Height: %.1fm" % (player.max_height / 20.0)
 	speed_label.text = "Speed: %.1fm/s" % (player.velocity.length() / 20.0)
 	aerial_label.text = "Aerial Crashes: %d" % player.aerial_crashes_remaining
+
+	# Update aerial gauge bar
+	var gauge_width = (player.aerial_gauge / 100.0) * 300.0  # 300 = max width
+	gauge_bar.custom_minimum_size.x = gauge_width
+	gauge_bar.size.x = gauge_width
+
+	# Update action label based on player state
+	if player.is_grounded:
+		action_label.text = "지면"
+	elif player.is_ascending:
+		if player.aerial_gauge >= 100.0:
+			action_label.text = "게이지 MAX! (자동 하강)"
+		else:
+			action_label.text = "클릭: 게이지 충전 (%.0f%%)" % player.aerial_gauge
+	else:
+		if player.aerial_crashes_remaining > 0:
+			action_label.text = "클릭: 상승 ↑ (남은 횟수: %d)" % player.aerial_crashes_remaining
+		else:
+			action_label.text = "Aerial 횟수 소진"
 
 	# Update next characters preview (always update, even before game starts)
 	_update_next_characters()

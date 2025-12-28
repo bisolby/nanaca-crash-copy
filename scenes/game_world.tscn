@@ -143,6 +143,38 @@ text = "Speed: 0.0m/s"
 layout_mode = 2
 text = "Aerial Crashes: 3"
 
+[node name="AerialGauge" type="MarginContainer" parent="UI"]
+offset_left = 350.0
+offset_top = 20.0
+offset_right = 650.0
+offset_bottom = 60.0
+theme_override_constants/margin_top = 10
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/AerialGauge"]
+layout_mode = 2
+
+[node name="ActionLabel" type="Label" parent="UI/AerialGauge/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "클릭: 상승 ↑"
+horizontal_alignment = 1
+
+[node name="GaugeLabel" type="Label" parent="UI/AerialGauge/VBoxContainer"]
+layout_mode = 2
+text = "AERIAL GAUGE"
+horizontal_alignment = 1
+
+[node name="GaugeBackground" type="ColorRect" parent="UI/AerialGauge/VBoxContainer"]
+custom_minimum_size = Vector2(300, 20)
+layout_mode = 2
+color = Color(0.2, 0.2, 0.2, 0.8)
+
+[node name="GaugeBar" type="ColorRect" parent="UI/AerialGauge/VBoxContainer/GaugeBackground"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 0
+offset_bottom = 20.0
+color = Color(1, 0.5, 0, 1)
+
 [node name="NextCharacters" type="MarginContainer" parent="UI"]
 offset_left = 850.0
 offset_top = 10.0

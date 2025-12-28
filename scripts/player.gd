@@ -20,6 +20,10 @@ var max_height = 0.0
 var game_is_over = false
 var frame_count = 0
 
+# Aerial Crash state
+var is_ascending: bool = false  # 상승 중인지 하강 중인지
+var aerial_gauge: float = 0.0  # 게이지 (0.0 ~ 100.0)
+
 # Reference to sprite
 @onready var sprite = $Sprite2D
 
@@ -33,6 +37,15 @@ func _physics_process(delta):
 	# Debug: print first 3 frames
 	if frame_count <= 3:
 		print("Frame %d - Velocity: %s, Pos: (%.1f, %.1f)" % [frame_count, velocity, global_position.x, global_position.y])
+
+	# Update ascending/descending state
+	is_ascending = velocity.y < 0
+
+	# Check aerial gauge - if 100%, force descend
+	if is_ascending and aerial_gauge >= 100.0:
+		velocity.y = abs(velocity.y)  # 하강으로 강제 전환
+		aerial_gauge = 0.0  # 게이지 리셋
+		print("게이지 100% 도달! 자동 하강 전환")
 
 	# Apply gravity
 	velocity.y += GRAVITY * delta
@@ -72,19 +85,30 @@ func _physics_process(delta):
 		call_deferred("game_over")
 
 func aerial_crash():
-	"""Aerial crash mechanic - reverse vertical direction and boost"""
-	if aerial_crashes_remaining <= 0:
+	"""Aerial crash mechanic - 원작 기획에 따른 상승/하강 전환"""
+	# 지면에 있으면 발동 불가
+	if is_grounded:
 		return
 
-	aerial_crashes_remaining -= 1
+	if is_ascending:
+		# 상승 중: 게이지만 충전 (하강 전환은 100% 도달 시 자동)
+		aerial_gauge += 33.3
+		aerial_gauge = min(aerial_gauge, 100.0)
 
-	# Reverse vertical direction and add boost
-	if velocity.y > 0:  # Falling down
+		print("Aerial (상승 중 게이지 충전): 게이지 %.1f%%" % aerial_gauge)
+	else:
+		# 하강 중: 상승으로 전환 (3회 제한)
+		if aerial_crashes_remaining <= 0:
+			return
+
+		aerial_crashes_remaining -= 1
+
+		# 상승으로 전환 + 부스트
+		var current_speed = velocity.length()
 		velocity.y = -AERIAL_BOOST_FORCE
 		velocity.x += 150
-	else:  # Going up
-		velocity.y = AERIAL_BOOST_FORCE
-		velocity.x += 150
+
+		print("Aerial (하강→상승): 남은 횟수 %d" % aerial_crashes_remaining)
 
 func hit_by_character(character_type: String, force: Vector2):
 	"""Called when hit by a character"""
