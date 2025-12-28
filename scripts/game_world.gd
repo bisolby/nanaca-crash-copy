@@ -39,6 +39,9 @@ var character_types = [
 # Probabilities for each character type
 var character_probabilities = [0.4, 0.3, 0.2, 0.1]  # KICK, PUNCH, BLOCK, STOP
 
+# Next characters queue
+var next_characters_queue = []
+
 # Character scenes
 var character_scenes = [
 	preload("res://scenes/character_kick.tscn"),
@@ -71,6 +74,10 @@ func _ready():
 	# Spawn initial ground segments (cover from -2000 to 10000)
 	for i in range(7):
 		spawn_ground_segment()
+
+	# Initialize next characters queue
+	for i in range(13):  # 10 initial + 3 preview
+		next_characters_queue.append(_get_random_character_type())
 
 	# Spawn initial characters
 	for i in range(10):
@@ -134,9 +141,8 @@ func _input(event):
 		if player.frame_count > 5:  # Only after 5 frames
 			player.aerial_crash()
 
-func spawn_character():
-	"""Spawn a new character ahead of the player"""
-	# Random character type based on probabilities
+func _get_random_character_type() -> int:
+	"""Get a random character type based on probabilities"""
 	var rand = randf()
 	var cumulative = 0.0
 	var selected_index = 0
@@ -146,6 +152,41 @@ func spawn_character():
 		if rand <= cumulative:
 			selected_index = i
 			break
+
+	return selected_index
+
+func get_next_characters() -> Array:
+	"""Get the next 3 characters ahead of player"""
+	var result = []
+
+	if not player:
+		return result
+
+	# Get all characters ahead of player
+	var upcoming_characters = []
+	for character in characters_container.get_children():
+		if character.global_position.x > player.global_position.x:
+			upcoming_characters.append(character)
+
+	# Sort by distance (closest first)
+	upcoming_characters.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
+
+	# Return first 3
+	for i in range(min(3, upcoming_characters.size())):
+		result.append(upcoming_characters[i].character_type)
+
+	return result
+
+func spawn_character():
+	"""Spawn a new character ahead of the player"""
+	# Get character type from queue
+	if next_characters_queue.is_empty():
+		next_characters_queue.append(_get_random_character_type())
+
+	var selected_index = next_characters_queue.pop_front()
+
+	# Add new character to end of queue
+	next_characters_queue.append(_get_random_character_type())
 
 	# Instantiate the appropriate character scene
 	var character = character_scenes[selected_index].instantiate()

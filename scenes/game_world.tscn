@@ -142,3 +142,44 @@ text = "Speed: 0.0m/s"
 [node name="AerialLabel" type="Label" parent="UI/MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "Aerial Crashes: 3"
+
+[node name="NextCharacters" type="MarginContainer" parent="UI"]
+offset_left = 850.0
+offset_top = 10.0
+offset_right = 1142.0
+offset_bottom = 110.0
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+
+[node name="Panel" type="PanelContainer" parent="UI/NextCharacters"]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="UI/NextCharacters/Panel"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="UI/NextCharacters/Panel/VBoxContainer"]
+layout_mode = 2
+text = "Next Characters:"
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="UI/NextCharacters/Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Next1" type="TextureRect" parent="UI/NextCharacters/Panel/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(60, 80)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Next2" type="TextureRect" parent="UI/NextCharacters/Panel/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(60, 80)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Next3" type="TextureRect" parent="UI/NextCharacters/Panel/VBoxContainer/HBoxContainer"]
+custom_minimum_size = Vector2(60, 80)
+layout_mode = 2
+expand_mode = 1
+stretch_mode = 5
