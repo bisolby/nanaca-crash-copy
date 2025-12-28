@@ -290,11 +290,10 @@ func spawn_background_sprite():
 	var sprite = Sprite2D.new()
 	sprite.texture = background_texture
 
-	# 배경을 더 높게 만들어서 줌 아웃 시에도 커버
-	# 하단을 580 근처에 고정하고 위로 충분히 확장
+	# 배경을 최대 줌 아웃(0.5) 기준으로 크게 생성
 	var bg_scale_x = 1.34
-	var bg_scale_y = 2.8  # 더 높게 (기존 1.508)
-	var bg_y = 200  # Y 위치를 위로 (기존 324)
+	var bg_scale_y = 4.0  # 줌 0.5 기준으로 충분히 크게
+	var bg_y = 0  # 카메라 중심 기준
 
 	sprite.position = Vector2(last_background_x, bg_y)
 	sprite.scale = Vector2(bg_scale_x, bg_scale_y)
