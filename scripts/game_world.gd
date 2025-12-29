@@ -53,7 +53,6 @@ func _ready():
 
 	player.set_physics_process(false)
 
-	# 초기 카메라 위치를 하단 고정으로 설정
 	var viewport_height = get_viewport().get_visible_rect().size.y
 	camera.global_position = Vector2(player.global_position.x + VIEWPORT_OFFSET, GROUND_Y - viewport_height / 2.0)
 	camera.zoom = Vector2(1.0, 1.0)
@@ -93,9 +92,6 @@ func _on_launch_complete(velocity: Vector2):
 		ui.visible = true
 
 func _process(_delta):
-	if not game_started:
-		return
-
 	if is_action_event_playing:
 		return
 
@@ -117,13 +113,14 @@ func _process(_delta):
 		var t = (player_height - LOW_HEIGHT) / (HIGH_HEIGHT - LOW_HEIGHT)
 		target_zoom = lerp(MAX_ZOOM, MIN_ZOOM, t)
 
-	# 하단 고정 줌: 지면(Y=580)이 항상 화면 하단에 고정됨
-	# 실제 뷰포트 크기를 가져와서 계산
 	var viewport_height = get_viewport().get_visible_rect().size.y
 	var target_camera_y = GROUND_Y - (viewport_height / target_zoom) / 2.0
 
-	camera.zoom = camera.zoom.lerp(Vector2(target_zoom, target_zoom), 0.05)
-	camera.global_position.y = lerp(camera.global_position.y, target_camera_y, 0.05)
+	camera.zoom = Vector2(target_zoom, target_zoom)
+	camera.global_position.y = target_camera_y
+
+	if not game_started:
+		return
 
 	if player.global_position.x > last_spawn_x - 1000:
 		spawn_character()
@@ -290,10 +287,9 @@ func play_action_event(character_type: int, character):
 		player.set_physics_process(false)
 
 	var original_zoom = camera.zoom
-	var original_camera_pos = camera.global_position
+	var viewport_height = get_viewport().get_visible_rect().size.y
 
 	# 1.5배 줌인 시에도 하단 완전 고정
-	var viewport_height = get_viewport().get_visible_rect().size.y
 	var zoom_in_camera_y = GROUND_Y - (viewport_height / 1.5) / 2.0
 	var zoom_in_camera_pos = Vector2(character.global_position.x, zoom_in_camera_y)
 
@@ -305,11 +301,15 @@ func play_action_event(character_type: int, character):
 
 	await get_tree().create_timer(0.8, true, false, true).timeout
 
+	var target_zoom = original_zoom.x
+	var zoom_out_camera_y = GROUND_Y - (viewport_height / target_zoom) / 2.0
+	var zoom_out_camera_pos = Vector2(player.global_position.x + VIEWPORT_OFFSET, zoom_out_camera_y)
+
 	var zoom_out_tween = create_tween()
 	zoom_out_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	zoom_out_tween.set_parallel(true)
 	zoom_out_tween.tween_property(camera, "zoom", original_zoom, 0.2)
-	zoom_out_tween.tween_property(camera, "global_position", original_camera_pos, 0.2)
+	zoom_out_tween.tween_property(camera, "global_position", zoom_out_camera_pos, 0.2)
 
 	await zoom_out_tween.finished
 
