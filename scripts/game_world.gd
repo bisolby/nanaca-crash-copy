@@ -30,10 +30,12 @@ var character_types = [
 	Character.CharacterType.KICK,
 	Character.CharacterType.PUNCH,
 	Character.CharacterType.BLOCK,
-	Character.CharacterType.STOP
+	Character.CharacterType.STOP,
+	Character.CharacterType.UP,
+	Character.CharacterType.DOWN
 ]
 
-var character_probabilities = [0.4, 0.3, 0.2, 0.1]
+var character_probabilities = [0.3, 0.25, 0.15, 0.05, 0.15, 0.1]
 
 var next_characters_queue = []
 
@@ -41,7 +43,9 @@ var character_scenes = [
 	preload("res://scenes/character_kick.tscn"),
 	preload("res://scenes/character_punch.tscn"),
 	preload("res://scenes/character_block.tscn"),
-	preload("res://scenes/character_stop.tscn")
+	preload("res://scenes/character_stop.tscn"),
+	preload("res://scenes/character_up.tscn"),
+	preload("res://scenes/character_down.tscn")
 ]
 
 func _ready():

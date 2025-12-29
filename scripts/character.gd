@@ -6,7 +6,9 @@ enum CharacterType {
 	KICK,
 	PUNCH,
 	BLOCK,
-	STOP
+	STOP,
+	UP,
+	DOWN
 }
 
 @export var character_type: CharacterType = CharacterType.KICK
@@ -73,6 +75,32 @@ func _activate_effect_async(player):
 		CharacterType.STOP:
 			player.velocity = Vector2.ZERO
 			_show_effect("stop")
+		CharacterType.UP:
+			var current_velocity = player.velocity
+			var current_speed = current_velocity.length()
+			var current_angle = atan2(current_velocity.y, current_velocity.x)
+
+			var new_speed = current_speed * 0.75
+			var target_angle = deg_to_rad(-90)
+			var new_angle = (current_angle + target_angle) / 2.0
+
+			player.velocity = Vector2(
+				cos(new_angle) * new_speed,
+				sin(new_angle) * new_speed
+			)
+			_show_effect("up")
+		CharacterType.DOWN:
+			var current_velocity = player.velocity
+			var current_speed = current_velocity.length()
+
+			var new_speed = current_speed * 0.5
+			var current_angle = atan2(current_velocity.y, current_velocity.x)
+
+			player.velocity = Vector2(
+				cos(current_angle) * new_speed,
+				sin(current_angle) * new_speed
+			)
+			_show_effect("down")
 
 func _show_effect(effect_type: String):
 	"""캐릭터 충돌 시각 효과"""
@@ -89,6 +117,10 @@ func _show_effect(effect_type: String):
 			flash_color = Color(0.5, 0.5, 1)
 		"stop":
 			flash_color = Color(1, 0, 0)
+		"up":
+			flash_color = Color(0.5, 1, 0.5)
+		"down":
+			flash_color = Color(0.5, 0.5, 0.5)
 
 	sprite.modulate = flash_color
 	tween.tween_property(sprite, "modulate", Color.WHITE, 0.2)

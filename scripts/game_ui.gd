@@ -19,7 +19,9 @@ var character_textures = {
 	0: preload("res://assets/sprites/kicker-kick.png"),
 	1: preload("res://assets/sprites/kicker-punch.png"),
 	2: preload("res://assets/sprites/kicker-block.png"),
-	3: preload("res://assets/sprites/kicker-stop.png")
+	3: preload("res://assets/sprites/kicker-stop.png"),
+	4: preload("res://assets/sprites/kicker-up.png"),
+	5: preload("res://assets/sprites/kicker-down.png")
 }
 
 func _ready():
