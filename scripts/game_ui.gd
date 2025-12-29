@@ -36,7 +36,8 @@ func _process(_delta):
 	distance_label.text = "Distance: %.1fm" % (player.total_distance / 20.0)
 	height_label.text = "Height: %.1fm" % (player.max_height / 20.0)
 	speed_label.text = "Speed: %.1fm/s" % (player.velocity.length() / 20.0)
-	aerial_label.text = "Aerial Crashes: %d" % player.aerial_crashes_remaining
+	var shield_status = " [SHIELD]" if player.has_shield else ""
+	aerial_label.text = "Aerial Crashes: %d%s" % [player.aerial_crashes_remaining, shield_status]
 
 	var gauge_width = (player.aerial_gauge / 100.0) * 300.0
 	gauge_bar.custom_minimum_size.x = gauge_width

@@ -12,7 +12,7 @@ const MIN_BOUNCE_VELOCITY = 50.0
 const GAUGE_CHARGE_RATE = 50.0
 
 var is_grounded = false
-var is_blocked = false
+var has_shield = false
 var aerial_crashes_remaining = 3
 var total_distance = 0.0
 var max_height = 0.0
@@ -171,17 +171,9 @@ func _aerial_ascend_async():
 
 	print("Aerial (하강→상승): 속도 %.1f -> force %.1f, 남은 횟수 %d" % [current_speed, force, aerial_crashes_remaining])
 
-func hit_by_character(character_type: String, force: Vector2):
-	"""캐릭터 충돌 시 호출"""
-	if is_blocked:
-		is_blocked = false
-		return
-
-	if character_type == "block":
-		is_blocked = true
-		velocity = Vector2.ZERO
-	else:
-		velocity = force
+func activate_shield():
+	has_shield = true
+	print("Shield 획득!")
 
 func game_over():
 	"""게임 오버 처리"""

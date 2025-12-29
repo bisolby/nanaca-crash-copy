@@ -28,7 +28,7 @@ func _ready():
 	body_entered.connect(_on_body_entered)
 
 func _on_body_entered(body):
-	if body is CharacterBody2D and body.has_method("hit_by_character") and not activated:
+	if body is Player and not activated:
 		activated = true
 		_activate_effect_async(body)
 
@@ -70,37 +70,47 @@ func _activate_effect_async(player):
 			_show_effect("punch")
 
 		CharacterType.BLOCK:
-			player.hit_by_character("block", Vector2.ZERO)
+			player.activate_shield()
 			_show_effect("block")
 		CharacterType.STOP:
 			player.velocity = Vector2.ZERO
 			_show_effect("stop")
 		CharacterType.UP:
-			var current_velocity = player.velocity
-			var current_speed = current_velocity.length()
-			var current_angle = atan2(current_velocity.y, current_velocity.x)
+			if player.has_shield:
+				player.has_shield = false
+				_show_shield_block_effect(player)
+				print("Shield로 UP 방어!")
+			else:
+				var current_velocity = player.velocity
+				var current_speed = current_velocity.length()
+				var current_angle = atan2(current_velocity.y, current_velocity.x)
 
-			var new_speed = current_speed * 0.75
-			var target_angle = deg_to_rad(-90)
-			var new_angle = (current_angle + target_angle) / 2.0
+				var new_speed = current_speed * 0.75
+				var target_angle = deg_to_rad(-90)
+				var new_angle = (current_angle + target_angle) / 2.0
 
-			player.velocity = Vector2(
-				cos(new_angle) * new_speed,
-				sin(new_angle) * new_speed
-			)
-			_show_effect("up")
+				player.velocity = Vector2(
+					cos(new_angle) * new_speed,
+					sin(new_angle) * new_speed
+				)
+				_show_effect("up")
 		CharacterType.DOWN:
-			var current_velocity = player.velocity
-			var current_speed = current_velocity.length()
+			if player.has_shield:
+				player.has_shield = false
+				_show_shield_block_effect(player)
+				print("Shield로 DOWN 방어!")
+			else:
+				var current_velocity = player.velocity
+				var current_speed = current_velocity.length()
 
-			var new_speed = current_speed * 0.5
-			var current_angle = atan2(current_velocity.y, current_velocity.x)
+				var new_speed = current_speed * 0.5
+				var current_angle = atan2(current_velocity.y, current_velocity.x)
 
-			player.velocity = Vector2(
-				cos(current_angle) * new_speed,
-				sin(current_angle) * new_speed
-			)
-			_show_effect("down")
+				player.velocity = Vector2(
+					cos(current_angle) * new_speed,
+					sin(current_angle) * new_speed
+				)
+				_show_effect("down")
 
 func _show_effect(effect_type: String):
 	"""캐릭터 충돌 시각 효과"""
@@ -130,3 +140,22 @@ func _show_effect(effect_type: String):
 	tween.tween_property(sprite, "modulate:a", 0.0, 0.3)
 	tween.tween_property(sprite, "scale", Vector2(1, 1), 0.3)
 	tween.tween_callback(queue_free)
+
+func _show_shield_block_effect(player_node):
+	var shield_sprite = Sprite2D.new()
+	shield_sprite.texture = sprite.texture
+	shield_sprite.position = Vector2(50, 0)
+	shield_sprite.scale = Vector2(1.5, 1.5)
+	shield_sprite.modulate = Color(0.5, 0.5, 1, 0.8)
+	player_node.add_child(shield_sprite)
+
+	var shield_tween = create_tween()
+	shield_tween.set_parallel(true)
+	shield_tween.tween_property(shield_sprite, "modulate", Color(1, 1, 1, 1), 0.1)
+	shield_tween.tween_property(shield_sprite, "scale", Vector2(2.0, 2.0), 0.1)
+
+	shield_tween.chain()
+	shield_tween.tween_property(shield_sprite, "modulate:a", 0.0, 0.2)
+	shield_tween.tween_callback(shield_sprite.queue_free)
+
+	_show_effect("block")
