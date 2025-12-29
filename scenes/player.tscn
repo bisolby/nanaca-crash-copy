@@ -13,12 +13,12 @@ script = ExtResource("1_player")
 
 [node name="Shadow" type="Sprite2D" parent="."]
 modulate = Color(1, 1, 1, 0.5)
-position = Vector2(0, 30)
 texture = ExtResource("3_shadow")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -30)
 texture = ExtResource("2_player")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, 30)
+position = Vector2(0, -30)
 shape = SubResource("CapsuleShape2D_1")

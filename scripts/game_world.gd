@@ -45,13 +45,18 @@ var character_scenes = [
 ]
 
 func _ready():
-	player.global_position = Vector2(100, GROUND_Y - 40)
+	player.global_position = Vector2(100, GROUND_Y)
 
 	if launch_system:
 		launch_system.global_position = player.global_position
 		launch_system.launch_complete.connect(_on_launch_complete)
 
 	player.set_physics_process(false)
+
+	# 초기 카메라 위치를 하단 고정으로 설정
+	var viewport_height = get_viewport().get_visible_rect().size.y
+	camera.global_position = Vector2(player.global_position.x + VIEWPORT_OFFSET, GROUND_Y - viewport_height / 2.0)
+	camera.zoom = Vector2(1.0, 1.0)
 
 	if background_container:
 		for i in range(1, 6):
@@ -98,14 +103,11 @@ func _process(_delta):
 
 	var player_height = GROUND_Y - player.global_position.y
 	var target_zoom = 1.0
-	var target_camera_y = 300.0
 
 	const LOW_HEIGHT = 100.0
 	const HIGH_HEIGHT = 400.0
 	const MIN_ZOOM = 0.5
 	const MAX_ZOOM = 1.0
-	const VIEWPORT_HEIGHT = 600.0
-	const GROUND_MARGIN = 100.0
 
 	if player_height < LOW_HEIGHT:
 		target_zoom = MAX_ZOOM
@@ -115,7 +117,10 @@ func _process(_delta):
 		var t = (player_height - LOW_HEIGHT) / (HIGH_HEIGHT - LOW_HEIGHT)
 		target_zoom = lerp(MAX_ZOOM, MIN_ZOOM, t)
 
-	target_camera_y = GROUND_Y - (VIEWPORT_HEIGHT / target_zoom) / 2 + GROUND_MARGIN
+	# 하단 고정 줌: 지면(Y=580)이 항상 화면 하단에 고정됨
+	# 실제 뷰포트 크기를 가져와서 계산
+	var viewport_height = get_viewport().get_visible_rect().size.y
+	var target_camera_y = GROUND_Y - (viewport_height / target_zoom) / 2.0
 
 	camera.zoom = camera.zoom.lerp(Vector2(target_zoom, target_zoom), 0.05)
 	camera.global_position.y = lerp(camera.global_position.y, target_camera_y, 0.05)
@@ -240,7 +245,7 @@ func spawn_background_sprite():
 
 	var bg_scale_x = 1.34
 	var bg_scale_y = 4.5
-	var bg_y = -170
+	var bg_y = -399  # 배경 하단을 GROUND_Y(580)에 맞춤
 
 	sprite.position = Vector2(last_background_x, bg_y)
 	sprite.scale = Vector2(bg_scale_x, bg_scale_y)
@@ -286,11 +291,16 @@ func play_action_event(character_type: int, character):
 	var original_zoom = camera.zoom
 	var original_camera_pos = camera.global_position
 
+	# 하단 고정을 유지하면서 줌인
+	var viewport_height = get_viewport().get_visible_rect().size.y
+	var zoom_in_camera_y = GROUND_Y - (viewport_height / 1.5) / 2.0
+	var zoom_in_camera_pos = Vector2(character.global_position.x, zoom_in_camera_y)
+
 	var zoom_tween = create_tween()
 	zoom_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	zoom_tween.set_parallel(true)
 	zoom_tween.tween_property(camera, "zoom", Vector2(1.5, 1.5), 0.2)
-	zoom_tween.tween_property(camera, "global_position", character.global_position, 0.2)
+	zoom_tween.tween_property(camera, "global_position", zoom_in_camera_pos, 0.2)
 
 	await get_tree().create_timer(0.8, true, false, true).timeout
 
