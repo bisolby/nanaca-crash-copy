@@ -54,8 +54,8 @@ func _ready():
 	player.set_physics_process(false)
 
 	var viewport_height = get_viewport().get_visible_rect().size.y
-	camera.global_position = Vector2(player.global_position.x + VIEWPORT_OFFSET, GROUND_Y - viewport_height / 2.0)
-	camera.zoom = Vector2(1.0, 1.0)
+	camera.global_position = Vector2(player.global_position.x + VIEWPORT_OFFSET, GROUND_Y - (viewport_height / 1.5) / 2.0)
+	camera.zoom = Vector2(1.5, 1.5)
 
 	if background_container:
 		for i in range(1, 6):
@@ -97,23 +97,26 @@ func _process(_delta):
 
 	camera.global_position.x = player.global_position.x + VIEWPORT_OFFSET
 
-	var player_height = GROUND_Y - player.global_position.y
-	var target_zoom = 1.0
-
-	const LOW_HEIGHT = 100.0
-	const HIGH_HEIGHT = 400.0
-	const MIN_ZOOM = 0.5
-	const MAX_ZOOM = 1.0
-
-	if player_height < LOW_HEIGHT:
-		target_zoom = MAX_ZOOM
-	elif player_height > HIGH_HEIGHT:
-		target_zoom = MIN_ZOOM
-	else:
-		var t = (player_height - LOW_HEIGHT) / (HIGH_HEIGHT - LOW_HEIGHT)
-		target_zoom = lerp(MAX_ZOOM, MIN_ZOOM, t)
-
+	var target_zoom = 1.5
 	var viewport_height = get_viewport().get_visible_rect().size.y
+
+	if not game_started:
+		target_zoom = 1.5
+	else:
+		var player_height = GROUND_Y - player.global_position.y
+		const LOW_HEIGHT = 100.0
+		const HIGH_HEIGHT = 400.0
+		const MIN_ZOOM = 0.5
+		const MAX_ZOOM = 1.0
+
+		if player_height < LOW_HEIGHT:
+			target_zoom = MAX_ZOOM
+		elif player_height > HIGH_HEIGHT:
+			target_zoom = MIN_ZOOM
+		else:
+			var t = (player_height - LOW_HEIGHT) / (HIGH_HEIGHT - LOW_HEIGHT)
+			target_zoom = lerp(MAX_ZOOM, MIN_ZOOM, t)
+
 	var target_camera_y = GROUND_Y - (viewport_height / target_zoom) / 2.0
 
 	camera.zoom = Vector2(target_zoom, target_zoom)
@@ -242,7 +245,7 @@ func spawn_background_sprite():
 
 	var bg_scale_x = 1.34
 	var bg_scale_y = 4.5
-	var bg_y = -399  # 배경 하단을 GROUND_Y(580)에 맞춤
+	var bg_y = -399
 
 	sprite.position = Vector2(last_background_x, bg_y)
 	sprite.scale = Vector2(bg_scale_x, bg_scale_y)
@@ -276,7 +279,7 @@ func play_action_event(character_type: int, character):
 
 	var action_sprite = Sprite2D.new()
 	action_sprite.texture = action_textures[character_type]
-	action_sprite.position = Vector2(0, -130)  # 캐릭터보다 위에 표시
+	action_sprite.position = Vector2(0, -130)
 	action_sprite.scale = Vector2(2.0, 2.0)
 	character.add_child(action_sprite)
 
@@ -289,7 +292,6 @@ func play_action_event(character_type: int, character):
 	var original_zoom = camera.zoom
 	var viewport_height = get_viewport().get_visible_rect().size.y
 
-	# 1.5배 줌인 시에도 하단 완전 고정
 	var zoom_in_camera_y = GROUND_Y - (viewport_height / 1.5) / 2.0
 	var zoom_in_camera_pos = Vector2(character.global_position.x, zoom_in_camera_y)
 
