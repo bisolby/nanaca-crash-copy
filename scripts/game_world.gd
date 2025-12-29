@@ -279,6 +279,7 @@ func play_action_event(character_type: int, character):
 
 	var action_sprite = Sprite2D.new()
 	action_sprite.texture = action_textures[character_type]
+	action_sprite.position = Vector2(0, -130)  # 캐릭터보다 위에 표시
 	action_sprite.scale = Vector2(2.0, 2.0)
 	character.add_child(action_sprite)
 
@@ -291,7 +292,7 @@ func play_action_event(character_type: int, character):
 	var original_zoom = camera.zoom
 	var original_camera_pos = camera.global_position
 
-	# 하단 고정을 유지하면서 줌인
+	# 1.5배 줌인 시에도 하단 완전 고정
 	var viewport_height = get_viewport().get_visible_rect().size.y
 	var zoom_in_camera_y = GROUND_Y - (viewport_height / 1.5) / 2.0
 	var zoom_in_camera_pos = Vector2(character.global_position.x, zoom_in_camera_y)
