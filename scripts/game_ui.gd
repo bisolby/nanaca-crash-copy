@@ -14,6 +14,7 @@ class_name GameUI
 
 var player: Player
 var game_world
+var arrow_indicator: TextureRect
 
 var character_textures = {
 	0: preload("res://assets/sprites/kicker-kick.png"),
@@ -24,10 +25,21 @@ var character_textures = {
 	5: preload("res://assets/sprites/kicker-down.png")
 }
 
+var arrow_up_texture = preload("res://assets/sprites/arrow-up.png")
+var arrow_down_texture = preload("res://assets/sprites/arrow-down.png")
+
 func _ready():
 	await get_tree().process_frame
 	player = get_parent().get_node_or_null("Player")
 	game_world = get_parent()
+
+	arrow_indicator = TextureRect.new()
+	arrow_indicator.custom_minimum_size = Vector2(60, 60)
+	arrow_indicator.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	arrow_indicator.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	arrow_indicator.position = Vector2(100, 270)
+	arrow_indicator.visible = false
+	add_child(arrow_indicator)
 
 func _process(_delta):
 	if not player:
@@ -42,6 +54,15 @@ func _process(_delta):
 	var gauge_width = (player.aerial_gauge / 100.0) * 300.0
 	gauge_bar.custom_minimum_size.x = gauge_width
 	gauge_bar.size.x = gauge_width
+
+	if player.can_descend():
+		arrow_indicator.texture = arrow_down_texture
+		arrow_indicator.visible = true
+	elif player.can_ascend():
+		arrow_indicator.texture = arrow_up_texture
+		arrow_indicator.visible = true
+	else:
+		arrow_indicator.visible = false
 
 	if player.is_grounded:
 		action_label.text = "지면"
