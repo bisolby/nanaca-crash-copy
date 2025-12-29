@@ -65,12 +65,60 @@ func _physics_process(delta):
 	if is_grounded and abs(velocity.x) < 10 and total_distance > 50:
 		call_deferred("game_over")
 
+func is_on_screen() -> bool:
+	var camera = get_viewport().get_camera_2d()
+	if not camera:
+		return false
+
+	var viewport_rect = get_viewport_rect()
+	var camera_center = camera.get_screen_center_position()
+	var half_width = viewport_rect.size.x / 2
+	var half_height = viewport_rect.size.y / 2
+
+	var visible_left = camera_center.x - half_width
+	var visible_right = camera_center.x + half_width
+	var visible_top = camera_center.y - half_height
+	var visible_bottom = camera_center.y + half_height
+
+	return global_position.x >= visible_left and global_position.x <= visible_right and \
+	       global_position.y >= visible_top and global_position.y <= visible_bottom
+
+func can_descend() -> bool:
+	if is_grounded:
+		return false
+	if not is_ascending:
+		return false
+	if aerial_gauge < 100.0:
+		return false
+	if not is_on_screen():
+		return false
+	return true
+
+func can_ascend() -> bool:
+	if is_grounded:
+		return false
+	if is_ascending:
+		return false
+	if aerial_crashes_remaining <= 0:
+		return false
+	const GROUND_Y = 580.0
+	const MIN_HEIGHT_ABOVE_GROUND = 50.0
+	if global_position.y > GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
+		return false
+	if not is_on_screen():
+		return false
+	return true
+
 func aerial_crash():
 	if is_grounded:
 		return
 
 	if is_ascending:
 		if aerial_gauge >= 100.0:
+			if not is_on_screen():
+				print("하강 불가: 화면 밖")
+				return
+
 			var current_speed = velocity.length()
 			var force = AERIAL_BOOST_FORCE
 			if current_speed > 3000:
@@ -89,25 +137,12 @@ func aerial_crash():
 		const MIN_HEIGHT_ABOVE_GROUND = 50.0
 
 		if global_position.y > GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
-			print("Aerial 불가: 너무 낮음 (y: %.1f, 필요: < %.1f)" % [global_position.y, GROUND_Y - MIN_HEIGHT_ABOVE_GROUND])
+			print("상승 불가: 너무 낮음 (y: %.1f, 필요: < %.1f)" % [global_position.y, GROUND_Y - MIN_HEIGHT_ABOVE_GROUND])
 			return
 
-		var camera = get_viewport().get_camera_2d()
-		if camera:
-			var viewport_rect = get_viewport_rect()
-			var camera_center = camera.get_screen_center_position()
-			var half_width = viewport_rect.size.x / 2
-			var half_height = viewport_rect.size.y / 2
-
-			var visible_left = camera_center.x - half_width
-			var visible_right = camera_center.x + half_width
-			var visible_top = camera_center.y - half_height
-			var visible_bottom = camera_center.y + half_height
-
-			if global_position.x < visible_left or global_position.x > visible_right or \
-			   global_position.y < visible_top or global_position.y > visible_bottom:
-				print("Aerial 불가: 화면 밖")
-				return
+		if not is_on_screen():
+			print("상승 불가: 화면 밖")
+			return
 
 		aerial_crashes_remaining -= 1
 
