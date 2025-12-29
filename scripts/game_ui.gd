@@ -44,9 +44,9 @@ func _process(_delta):
 		action_label.text = "지면"
 	elif player.is_ascending:
 		if player.aerial_gauge >= 100.0:
-			action_label.text = "게이지 MAX! (자동 하강)"
+			action_label.text = "클릭: 하강 ↓"
 		else:
-			action_label.text = "클릭: 게이지 충전 (%.0f%%)" % player.aerial_gauge
+			action_label.text = "게이지 충전 중 (%.0f%%)" % player.aerial_gauge
 	else:
 		if player.aerial_crashes_remaining > 0:
 			action_label.text = "클릭: 상승 ↑ (남은 횟수: %d)" % player.aerial_crashes_remaining

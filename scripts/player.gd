@@ -9,6 +9,7 @@ const GROUND_DAMPING = 0.97
 const AIR_DAMPING = 0.998
 const BOUNCE_DAMPING = 0.5
 const MIN_BOUNCE_VELOCITY = 50.0
+const GAUGE_CHARGE_RATE = 50.0
 
 var is_grounded = false
 var is_blocked = false
@@ -33,10 +34,9 @@ func _physics_process(delta):
 
 	is_ascending = velocity.y < 0
 
-	if is_ascending and aerial_gauge >= 100.0:
-		velocity.y = abs(velocity.y)
-		aerial_gauge = 0.0
-		print("게이지 100% 도달! 자동 하강 전환")
+	if is_ascending and aerial_gauge < 100.0:
+		aerial_gauge += GAUGE_CHARGE_RATE * delta
+		aerial_gauge = min(aerial_gauge, 100.0)
 
 	velocity.y += GRAVITY * delta
 
@@ -66,14 +66,21 @@ func _physics_process(delta):
 		call_deferred("game_over")
 
 func aerial_crash():
-	"""상승 중 게이지 충전 / 하강 중 상승 전환"""
 	if is_grounded:
 		return
 
 	if is_ascending:
-		aerial_gauge += 33.3
-		aerial_gauge = min(aerial_gauge, 100.0)
-		print("Aerial (상승 중 게이지 충전): 게이지 %.1f%%" % aerial_gauge)
+		if aerial_gauge >= 100.0:
+			var current_speed = velocity.length()
+			var force = AERIAL_BOOST_FORCE
+			if current_speed > 3000:
+				force = current_speed * 1.2
+
+			var angle = deg_to_rad(45)
+			velocity.x = cos(angle) * force
+			velocity.y = sin(angle) * force
+			aerial_gauge = 0.0
+			print("하강 발동: 속도 %.1f -> force %.1f" % [current_speed, force])
 	else:
 		if aerial_crashes_remaining <= 0:
 			return
@@ -104,12 +111,16 @@ func aerial_crash():
 
 		aerial_crashes_remaining -= 1
 
-		var angle = deg_to_rad(-45)
+		var current_speed = velocity.length()
 		var force = AERIAL_BOOST_FORCE
+		if current_speed > 3000:
+			force = current_speed * 1.2
+
+		var angle = deg_to_rad(-45)
 		velocity.x = cos(angle) * force
 		velocity.y = sin(angle) * force
 
-		print("Aerial (하강→상승): 남은 횟수 %d" % aerial_crashes_remaining)
+		print("Aerial (하강→상승): 속도 %.1f -> force %.1f, 남은 횟수 %d" % [current_speed, force, aerial_crashes_remaining])
 
 func hit_by_character(character_type: String, force: Vector2):
 	"""캐릭터 충돌 시 호출"""
