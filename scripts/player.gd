@@ -81,7 +81,7 @@ func is_on_screen() -> bool:
 	var visible_bottom = camera_center.y + half_height
 
 	return global_position.x >= visible_left and global_position.x <= visible_right and \
-	       global_position.y >= visible_top and global_position.y <= visible_bottom
+		   global_position.y >= visible_top and global_position.y <= visible_bottom
 
 func can_descend() -> bool:
 	if is_grounded:
@@ -119,16 +119,7 @@ func aerial_crash():
 				print("하강 불가: 화면 밖")
 				return
 
-			var current_speed = velocity.length()
-			var force = AERIAL_BOOST_FORCE
-			if current_speed > 3000:
-				force = current_speed * 1.2
-
-			var angle = deg_to_rad(45)
-			velocity.x = cos(angle) * force
-			velocity.y = sin(angle) * force
-			aerial_gauge = 0.0
-			print("하강 발동: 속도 %.1f -> force %.1f" % [current_speed, force])
+			_aerial_descend_async()
 	else:
 		if aerial_crashes_remaining <= 0:
 			return
@@ -144,18 +135,41 @@ func aerial_crash():
 			print("상승 불가: 화면 밖")
 			return
 
-		aerial_crashes_remaining -= 1
+		_aerial_ascend_async()
 
-		var current_speed = velocity.length()
-		var force = AERIAL_BOOST_FORCE
-		if current_speed > 3000:
-			force = current_speed * 1.2
+func _aerial_descend_async():
+	var game_world = get_tree().get_first_node_in_group("game_world")
+	if game_world and game_world.has_method("play_aerial_action_event"):
+		await game_world.play_aerial_action_event("descend", self)
 
-		var angle = deg_to_rad(-45)
-		velocity.x = cos(angle) * force
-		velocity.y = sin(angle) * force
+	var current_speed = velocity.length()
+	var force = AERIAL_BOOST_FORCE
+	if current_speed > 3000:
+		force = current_speed * 1.2
 
-		print("Aerial (하강→상승): 속도 %.1f -> force %.1f, 남은 횟수 %d" % [current_speed, force, aerial_crashes_remaining])
+	var angle = deg_to_rad(45)
+	velocity.x = cos(angle) * force
+	velocity.y = sin(angle) * force
+	aerial_gauge = 0.0
+	print("하강 발동: 속도 %.1f -> force %.1f" % [current_speed, force])
+
+func _aerial_ascend_async():
+	aerial_crashes_remaining -= 1
+
+	var game_world = get_tree().get_first_node_in_group("game_world")
+	if game_world and game_world.has_method("play_aerial_action_event"):
+		await game_world.play_aerial_action_event("ascend", self)
+
+	var current_speed = velocity.length()
+	var force = AERIAL_BOOST_FORCE
+	if current_speed > 3000:
+		force = current_speed * 1.2
+
+	var angle = deg_to_rad(-45)
+	velocity.x = cos(angle) * force
+	velocity.y = sin(angle) * force
+
+	print("Aerial (하강→상승): 속도 %.1f -> force %.1f, 남은 횟수 %d" % [current_speed, force, aerial_crashes_remaining])
 
 func hit_by_character(character_type: String, force: Vector2):
 	"""캐릭터 충돌 시 호출"""

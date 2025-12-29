@@ -45,6 +45,8 @@ var character_scenes = [
 ]
 
 func _ready():
+	add_to_group("game_world")
+
 	player.global_position = Vector2(100, GROUND_Y)
 
 	if launch_system:
@@ -320,6 +322,51 @@ func play_action_event(character_type: int, character):
 
 	if player:
 		player.set_physics_process(true)
+
+	get_tree().paused = false
+	process_mode = Node.PROCESS_MODE_INHERIT
+
+	is_action_event_playing = false
+
+func play_aerial_action_event(_action_type: String, player_node):
+	if is_action_event_playing:
+		return
+
+	is_action_event_playing = true
+
+	get_tree().paused = true
+	process_mode = Node.PROCESS_MODE_ALWAYS
+
+	if player_node:
+		player_node.set_physics_process(false)
+
+	var original_zoom = camera.zoom
+	var viewport_height = get_viewport().get_visible_rect().size.y
+
+	var zoom_in_camera_pos = Vector2(player_node.global_position.x, player_node.global_position.y)
+
+	var zoom_tween = create_tween()
+	zoom_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	zoom_tween.set_parallel(true)
+	zoom_tween.tween_property(camera, "zoom", Vector2(1.5, 1.5), 0.2)
+	zoom_tween.tween_property(camera, "global_position", zoom_in_camera_pos, 0.2)
+
+	await get_tree().create_timer(0.8, true, false, true).timeout
+
+	var target_zoom = original_zoom.x
+	var zoom_out_camera_y = GROUND_Y - (viewport_height / target_zoom) / 2.0
+	var zoom_out_camera_pos = Vector2(player_node.global_position.x + VIEWPORT_OFFSET, zoom_out_camera_y)
+
+	var zoom_out_tween = create_tween()
+	zoom_out_tween.set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	zoom_out_tween.set_parallel(true)
+	zoom_out_tween.tween_property(camera, "zoom", original_zoom, 0.2)
+	zoom_out_tween.tween_property(camera, "global_position", zoom_out_camera_pos, 0.2)
+
+	await zoom_out_tween.finished
+
+	if player_node:
+		player_node.set_physics_process(true)
 
 	get_tree().paused = false
 	process_mode = Node.PROCESS_MODE_INHERIT
