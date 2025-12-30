@@ -10,6 +10,7 @@ const AIR_DAMPING = 0.998
 const BOUNCE_DAMPING = 0.5
 const MIN_BOUNCE_VELOCITY = 50.0
 const GAUGE_CHARGE_RATE = 50.0
+const MIN_HEIGHT_ABOVE_GROUND = 150.0
 
 var is_grounded = false
 var has_shield = false
@@ -59,7 +60,7 @@ func _physics_process(delta):
 		velocity.y = 0
 
 	total_distance = max(total_distance, global_position.x)
-	var current_height = 580 - global_position.y
+	var current_height = GameWorld.GROUND_Y - global_position.y
 	max_height = max(max_height, current_height)
 
 	if is_grounded and abs(velocity.x) < 10 and total_distance > 50:
@@ -72,8 +73,8 @@ func is_on_screen() -> bool:
 
 	var viewport_rect = get_viewport_rect()
 	var camera_center = camera.get_screen_center_position()
-	var half_width = viewport_rect.size.x / 2
-	var half_height = viewport_rect.size.y / 2
+	var half_width = (viewport_rect.size.x / camera.zoom.x) / 2
+	var half_height = (viewport_rect.size.y / camera.zoom.y) / 2
 
 	var visible_left = camera_center.x - half_width
 	var visible_right = camera_center.x + half_width
@@ -90,6 +91,8 @@ func can_descend() -> bool:
 		return false
 	if aerial_gauge < 100.0:
 		return false
+	if global_position.y > GameWorld.GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
+		return false
 	if not is_on_screen():
 		return false
 	return true
@@ -101,9 +104,7 @@ func can_ascend() -> bool:
 		return false
 	if aerial_crashes_remaining <= 0:
 		return false
-	const GROUND_Y = 580.0
-	const MIN_HEIGHT_ABOVE_GROUND = 50.0
-	if global_position.y > GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
+	if global_position.y > GameWorld.GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
 		return false
 	if not is_on_screen():
 		return false
@@ -115,6 +116,10 @@ func aerial_crash():
 
 	if is_ascending:
 		if aerial_gauge >= 100.0:
+			if global_position.y > GameWorld.GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
+				print("하강 불가: 너무 낮음 (y: %.1f, 필요: < %.1f)" % [global_position.y, GameWorld.GROUND_Y - MIN_HEIGHT_ABOVE_GROUND])
+				return
+
 			if not is_on_screen():
 				print("하강 불가: 화면 밖")
 				return
@@ -124,11 +129,8 @@ func aerial_crash():
 		if aerial_crashes_remaining <= 0:
 			return
 
-		const GROUND_Y = 580.0
-		const MIN_HEIGHT_ABOVE_GROUND = 50.0
-
-		if global_position.y > GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
-			print("상승 불가: 너무 낮음 (y: %.1f, 필요: < %.1f)" % [global_position.y, GROUND_Y - MIN_HEIGHT_ABOVE_GROUND])
+		if global_position.y > GameWorld.GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
+			print("상승 불가: 너무 낮음 (y: %.1f, 필요: < %.1f)" % [global_position.y, GameWorld.GROUND_Y - MIN_HEIGHT_ABOVE_GROUND])
 			return
 
 		if not is_on_screen():

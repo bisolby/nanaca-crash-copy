@@ -73,6 +73,8 @@ func _process(_delta):
 	elif player.is_ascending:
 		if player.aerial_gauge < 100.0:
 			action_label.text = "게이지 충전 중 (%.0f%%)" % player.aerial_gauge
+		elif player.global_position.y > GameWorld.GROUND_Y - Player.MIN_HEIGHT_ABOVE_GROUND:
+			action_label.text = "높이가 너무 낮음 (더 높이 올라가야 함)"
 		elif not player.is_on_screen():
 			action_label.text = "화면 안으로 들어오면 하강 가능"
 	else:
@@ -81,9 +83,7 @@ func _process(_delta):
 		elif not player.is_on_screen():
 			action_label.text = "화면 안으로 들어오면 상승 가능"
 		else:
-			const GROUND_Y = 580.0
-			const MIN_HEIGHT_ABOVE_GROUND = 50.0
-			if player.global_position.y > GROUND_Y - MIN_HEIGHT_ABOVE_GROUND:
+			if player.global_position.y > GameWorld.GROUND_Y - Player.MIN_HEIGHT_ABOVE_GROUND:
 				action_label.text = "높이가 너무 낮음 (더 높이 올라가야 함)"
 
 	_update_next_characters()
